@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { profile } from "@/lib/content";
 import "@fontsource-variable/geist";
-import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource-variable/space-grotesk";
 import "./tailwind.css";
 import "./globals.css";
 
@@ -21,14 +21,14 @@ export const metadata: Metadata = {
     title,
     description: profile.description,
     type: "website",
-    images: [{ url: "/images/studio.jpg", width: 1200, height: 630, alt: "Foysal Studio — Websites that drive growth." }],
+    images: [{ url: "/images/studio.jpg", width: 1200, height: 630, alt: "Foysal Studio — Websites, apps and brands." }],
   },
   twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fafbff",
-  colorScheme: "light",
+  themeColor: "#030509",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

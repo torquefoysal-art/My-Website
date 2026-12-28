@@ -56,6 +56,11 @@ function sketch(index: number) {
       }
       stroke(...edge, edge[0]);
       break;
+    case 5:
+      stroke([-.9,-1.1],[-.6,.35],[.57,.92],[1.06,.38],[.4,-.74],[-.9,-1.1],[-.06,-.18]);
+      circle(.04,-.1,.13);
+      stroke([.44,1.06],[1.2,.26]);
+      break;
     default:
       rect(-1.35, -.85, 2.7, 1.7);
       stroke([-1.35,.56], [1.35,.56]);
@@ -110,7 +115,7 @@ function Drawing({ index }: { index: number }) {
   return (
     <points ref={points} frustumCulled={false}>
       <bufferGeometry><primitive object={positions} attach="attributes-position" /></bufferGeometry>
-      <pointsMaterial color="#1546f8" size={.037} opacity={.76} transparent blending={THREE.NormalBlending} depthWrite={false} toneMapped={false}/>
+      <pointsMaterial color="#639aff" size={.037} opacity={.76} transparent blending={THREE.NormalBlending} depthWrite={false} toneMapped={false}/>
     </points>
   );
 }

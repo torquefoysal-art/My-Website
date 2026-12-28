@@ -59,7 +59,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
   let distance = 8;
   let drag: { x: number; y: number; id: number } | null = null;
   let route = .5;
-  let followRoute = true;
+  let offset = 0;
   let visible = false;
   let frameId = 0;
   let last = 0;
@@ -86,7 +86,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
     bike.position.x = 8.5 * entry * entry - 8.5 * exit * exit;
     front.rotation.z = travel / .595;
     rear.rotation.z = travel / .645;
-    if (followRoute) goal = -.48 + 2.34 * t;
+    goal = -.48 + 2.34 * t + offset;
 
     const follow = motion.matches || drag ? 1 : 1 - Math.exp(-dt * 12);
     angle += (goal - angle) * follow;
@@ -111,13 +111,11 @@ export function createStudio(canvas: HTMLCanvasElement) {
   function down(e: PointerEvent) {
     if (drag || e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
-    followRoute = false;
-    goal = angle;
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
   }
   function move(e: PointerEvent) {
     if (!drag || e.pointerId !== drag.id) return;
-    goal -= (e.clientX - drag.x) * 6 / canvas.clientWidth;
+    offset -= (e.clientX - drag.x) * 6 / canvas.clientWidth;
     pitch = THREE.MathUtils.clamp(pitch + (e.clientY - drag.y) * .003, .06, .62);
     drag.x = e.clientX;
     drag.y = e.clientY;
@@ -128,7 +126,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
   sizeObserver.observe(canvas);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (!visible) followRoute = true;
+    if (!visible) offset = 0;
     if (visible) requestDraw();
   });
   observer.observe(canvas);
@@ -140,8 +138,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
 
   return {
     turn(direction: number) {
-      followRoute = false;
-      goal += direction * Math.PI / 4;
+      offset += direction * Math.PI / 4;
       requestDraw();
     },
     zoom(close: boolean) {

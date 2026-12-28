@@ -32,4 +32,9 @@ export const services = [
     body: "I can keep your site or app running after launch, from small content updates and bug fixes to performance checks and new features.",
     deliverables: ["Maintenance", "Performance", "Feature updates"],
   },
+  {
+    title: "Brand design",
+    body: "I create a visual identity your customers can recognize on a phone screen, a storefront or a package. You get files and clear guidelines for using them.",
+    deliverables: ["Logo design", "Visual identity", "Brand guidelines"],
+  },
 ] as const;

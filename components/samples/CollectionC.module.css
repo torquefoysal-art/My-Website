@@ -1,0 +1,139 @@
+.sample {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1.56;
+  color: #fff;
+  font: 500 1.52cqw/1.15 "Geist Variable", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -.025em;
+  text-align: left;
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.sample * { box-sizing: border-box; }
+.sample svg { display: block; flex-shrink: 0; height: auto; }
+.forna, .horizon, .mallow, .track { position: absolute; inset: 0; overflow: hidden; }
+.mallow { background: #b6dff1 url("/samples/c-mallow.webp") center / cover; }
+.smallCaps { font: 650 1.1cqw/1.1 "Geist Variable", Arial, sans-serif; text-transform: uppercase; letter-spacing: .18em; }
+.forna { color: #fff1cf; background: #a30d07 url("/samples/c-forna.webp") center / cover; }
+.fornaBar, .spaceBar, .appBar, .status, .tabs, .daily, .spaceFooter { display: flex; align-items: center; }
+.fornaBar { height: 10cqw; gap: 3.2cqw; padding-left: 5.3cqw; font-size: 1.45cqw; font-weight: 600; }
+.fornaLogo, .eventLogo, .oven, .explore, .fornaButton, .tempo, .start {
+  display: inline-flex;
+  align-items: center;
+  gap: .8cqw;
+}
+.fornaLogo { font: 700 italic 4.7cqw/1 Georgia, serif; letter-spacing: -.08em; margin-right: 1.5cqw; }
+.fornaLogo svg { width: 4.3cqw; }
+.fornaBody { position: absolute; left: 5.3cqw; top: 17.1cqw; }
+.pizzaTitle { font: 700 10.9cqw/.86 "Times New Roman", Times, serif; letter-spacing: -.07em; margin: 2cqw 0 3.8cqw -.44cqw; }
+.pizzaTitle i { letter-spacing: -.075em; }
+.fornaButton { border-radius: 4cqw; padding: 1.45cqw 2.8cqw; gap: 2cqw; color: #9e110a; background: #fff1cf; font-size: 1.62cqw; font-weight: 650; }
+.oven { position: absolute; bottom: 3.4cqw; left: 5.3cqw; font-size: 1.38cqw; }
+.oven svg { width: 1.8cqw; }
+
+/* Twin training screens sit on a running-track pattern. */
+.track {
+  --mint: #b5faab;
+  --lilac: #c5adff;
+  background: linear-gradient(118deg,#c8bbff,#afa0f6);
+  color: white;
+}
+.track::before {
+  content: "";
+  position: absolute;
+  width: 125cqw;
+  height: 60cqw;
+  top: 10cqw;
+  left: -10cqw;
+  border-radius: 50cqw;
+  border: .32cqw solid #fff4;
+  transform: rotate(-36deg);
+  box-shadow: 0 0 0 5cqw #c9baff, 0 0 0 5.32cqw #fff5, 0 0 0 10cqw #c9baff, 0 0 0 10.32cqw #fff5;
+}
+.runPhone {
+  position: absolute;
+  width: 29.8cqw;
+  height: 60cqw;
+  top: 1.9cqw;
+  left: 16.9cqw;
+  background: #111114;
+  border: .77cqw solid #040405;
+  border-radius: 4.9cqw;
+  box-shadow: inset 0 0 0 .07cqw #fff3, 0 0 0 .18cqw #65656f, -.1cqw .13cqw 0 .35cqw #151324,
+    1.4cqw 2cqw 2.2cqw #392e6b4a, 3cqw 7cqw 5cqw #40307f4a;
+  padding: 0 1.7cqw;
+  overflow: hidden;
+  transform: rotate(-8deg);
+  font-size: 1.27cqw;
+}
+.runPhone + .runPhone { left: 53.4cqw; top: 3.4cqw; transform: rotate(8deg); }
+.status { gap: .28cqw; font-size: 1.15cqw; font-weight: 650; padding-inline: .9cqw; height: 4.2cqw; }
+.status::before { content:""; position: absolute; left: 50%; width: 8.2cqw; height: 2.2cqw; background: black; border-radius: 3cqw; transform: translateX(-50%); }
+.status span { margin-right: auto; }
+.status svg:last-child { width: 1.64cqw; }
+.appBar { height: 4.8cqw; font-size: 1.55cqw; font-weight: 530; justify-content: space-between; }
+.appBar svg { width: 1.75cqw; }
+.tempo { font-weight: 780; font-size: 2.85cqw; font-style: italic; letter-spacing: -.085em; gap: 0; }
+.tempo svg { color: var(--mint); width: 2.7cqw; }
+.gauge {
+  position: relative;
+  margin: 2cqw auto 2.3cqw;
+  width: 23cqw;
+  height: 23cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.gauge > svg:first-child { position: absolute; inset: 0; width: 100%; }
+.gauge > svg + svg { color: var(--mint); width: 2.6cqw; }
+.gauge span { font-size: 4.1cqw; letter-spacing: -.065em; line-height: 1.06; margin-bottom: .3cqw; }
+.gauge small { font-size: 1.18cqw; color: #c5c4ca; }
+.daily { justify-content: space-around; text-align: center; color: #a9a8af; font-size: 1.14cqw; }
+.daily b { display: block; font-weight: 560; font-size: 1.78cqw; margin-top: .5cqw; color: white; }
+.start {
+  display: flex;
+  background: var(--mint);
+  height: 4.7cqw;
+  justify-content: center;
+  margin: 2.75cqw 0 2.6cqw;
+  border-radius: 4cqw;
+  color: #0e1212;
+  font-size: 1.55cqw;
+  font-weight: 680;
+}
+.tabs { color: #95929e; justify-content: space-around; font-size: 2cqw; padding-top: 1.25cqw; border-top: 1px solid #ffffff17; }
+.tabs svg:first-child { color: var(--mint); }
+.runPhone::after { content: ""; position: absolute; bottom: .75cqw; left: 32%; width: 36%; height: .31cqw; border-radius: .6cqw; background: #eee; }
+.map { background: repeating-linear-gradient(162deg,transparent 0 2.6cqw, #494854 2.62cqw 2.71cqw), repeating-linear-gradient(72deg,#292932 0 1.5cqw,#454353 1.6cqw 1.68cqw); border-radius: 2cqw; overflow: hidden; margin: 1.1cqw 0 2.1cqw; }
+.map svg { width: 100%; }
+.summary { font-size: 1.55cqw; color: #bbbcc3; }
+.summary div { font-size: 2.2cqw; color: white; }
+.summary b { font-size: 4.5cqw; font-weight: 550; letter-spacing: -.08em; }
+.pace { background: #23232a; margin-top: 1.55cqw; padding: 1.7cqw; border-radius: 2cqw; }
+.pace span + span { float: right; color: var(--lilac); }
+.bars { display: flex; align-items: flex-end; gap: .25cqw; height: 10cqw; padding-top: 1.3cqw; }
+.bars i { flex: 1; border-radius: .4cqw; background: var(--lilac); }
+
+/* An astronomy journal spread with a real Webb photograph. */
+.horizon {
+  background:
+    linear-gradient(90deg,#04050790,transparent 65%),
+    linear-gradient(0deg,#090718dd,transparent 43%,transparent 76%,#0408188f),
+    #0e192b url("/samples/c-horizon.webp") center / cover;
+  padding: 0 5.1cqw;
+}
+.spaceBar { height: 10cqw; border-bottom: .08cqw solid #ffffff4d; gap: 3.8cqw; font-size: 1.41cqw; }
+.eventLogo { font-size: 2.36cqw; letter-spacing: -.055em; margin-right: auto; }
+.horizonMain { margin-top: 9cqw; }
+.spaceTitle { font-size: 9.2cqw; font-weight: 420; line-height: .96; letter-spacing: -.071em; margin: 1.9cqw 0 3cqw -.38cqw; }
+.explore { gap: 1.5cqw; font-size: 1.56cqw; }
+.explore span { display: grid; place-items: center; width: 4.4cqw; height: 4.4cqw; border-radius: 50%; background: #fff; color: #111; font-size: 2.2cqw; }
+.spaceFooter { position: absolute; inset: auto 5.1cqw 4.1cqw; font-size: 1.24cqw; gap: 1.35cqw; }
+.spaceFooter i { height: .15cqw; width: 16cqw; background: linear-gradient(to right,#fff 17%,#fff6 17%); }
+.spaceFooter span { margin-left: auto; font-weight: 420; font-size: 1.05cqw; opacity: .89; }

@@ -49,8 +49,8 @@ export function Garage() {
       <div className="wrap project-grid">
         <div className="project-caption">
           <div className="index-label"><b>01</b> Interactive web</div>
-          <h3 id="bike-heading">A showroom<br/>in your <em>browser.</em></h3>
-          <p>Let customers see a product from every angle and try a finish before they order.</p>
+          <h3 id="bike-heading">3D product<br/>configurator<em>.</em></h3>
+          <p>See how a customer can compare paint finishes, rotate the bike and zoom in on the details before ordering.</p>
           {state === "live" ? <div className="swatches" role="group" aria-label="Paint finish">
             {colors.map(([name, value], i) =>
               <button key={name} aria-pressed={selected === i} aria-label={name} title={name}

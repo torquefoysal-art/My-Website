@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRightIcon, ListIcon, XIcon } from "@phosphor-icons/react";
 import { Mark } from "./Mark";
 
-const links = ["Home", "Work", "Services", "About"];
+const links = ["Work", "Services", "Process", "About", "FAQ"];
 
 export function Nav() {
   const [open, setOpen] = useState(false);
@@ -13,24 +13,25 @@ export function Nav() {
   const header = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const sections = [...links, "Contact"].map(label => ({
-      label,
-      section: document.getElementById(label.toLowerCase()),
+    const sections = ["Home",...links,"Contact"].map(label => ({
+      label, section: document.getElementById(label.toLowerCase()),
     }));
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          const item = sections.find(item => item.section === entry.target);
-          if (item) setCurrent(item.label);
-        }
-      }
-    }, { rootMargin: "-25% 0px -74% 0px" });
-    for (const { section } of sections) if (section) observer.observe(section);
-    const top = new IntersectionObserver(([entry]) => {
-      header.current?.classList.toggle("docked", !entry.isIntersecting);
-    });
-    top.observe(document.getElementById("top")!);
-    return () => { observer.disconnect(); top.disconnect(); };
+    let frame = 0;
+    function update(){
+      frame = 0;
+      const active = sections.filter(item=>item.section && item.section.getBoundingClientRect().top<=window.innerHeight*.3);
+      setCurrent(active.at(-1)?.label ?? "Home");
+      header.current?.classList.toggle("docked",window.scrollY>36);
+    }
+    function queue(){ if (!frame) frame = requestAnimationFrame(update); }
+    update();
+    window.addEventListener("scroll",queue,{passive:true});
+    window.addEventListener("resize",queue);
+    return () => {
+      window.removeEventListener("scroll",queue);
+      window.removeEventListener("resize",queue);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
@@ -66,7 +67,7 @@ export function Nav() {
             aria-current={current === label ? "location" : undefined}>{label}</a>)}
         </nav>
         <div className="flex items-center justify-end gap-4">
-          <a className="talk-link" href="#contact">Let’s talk <ArrowUpRightIcon weight="bold" size={17}/></a>
+          <a className="talk-link" href="#contact">Start a project <ArrowUpRightIcon weight="bold" size={17}/></a>
           <button className="md:hidden" type="button" aria-controls="navigation" aria-expanded={open}
             ref={toggle} onClick={() => setOpen(!open)} aria-label={open ? "Close navigation" : "Open navigation"}>
             {open ? <XIcon size={26}/> : <ListIcon size={26}/>}

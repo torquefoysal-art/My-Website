@@ -7,9 +7,36 @@ import { profile, services } from "@/lib/content";
 
 const subscribe = () => () => {};
 
+function DraftPreview({ body }: { body: string }) {
+  const [status, setStatus] = useState("");
+
+  async function copyDraft() {
+    try {
+      await navigator.clipboard.writeText(body);
+      setStatus("Draft copied.");
+    } catch {
+      setStatus("Select the draft below and copy it manually.");
+    }
+  }
+
+  return (
+    <div className="sm:col-span-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <p className="text-sm" role="status">No mail app? Email this draft to {profile.email}.</p>
+        <button type="button" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium hover:underline underline-offset-4" onClick={copyDraft}>
+          <CopyIcon size={16} aria-hidden="true" /> Copy draft
+        </button>
+      </div>
+      <p className="text-sm muted" role="status">{status}</p>
+      <pre className="mt-4 select-all whitespace-pre-wrap wrap-anywhere text-sm muted">{body}</pre>
+    </div>
+  );
+}
+
 export function Contact() {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const { plan, setPlan } = useBrief();
+  const [selectedService, setSelectedService] = useState("General inquiry");
   const [copy, setCopy] = useState("");
   const [draft, setDraft] = useState<{ body: string; plan: string } | null>(null);
 
@@ -25,7 +52,7 @@ export function Contact() {
   function compose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const service = plan ? "Business project" : data.get("service");
+    const service = plan ? "Business project" : selectedService;
     const name = String(data.get("name")).trim();
     const message = [plan, String(data.get("message")).trim()].filter(Boolean).join("\n\n");
     const body = `Hi Foysal,\n\n${message}\n\n${name}\n${data.get("email")}`;
@@ -38,7 +65,7 @@ export function Contact() {
     <section className="contact" id="contact" aria-labelledby="contact-title">
       <div className="wrap section split">
         <div>
-          <p className="eyebrow"><span className="sun" aria-hidden="true"/>Contact</p>
+          <p className="eyebrow">Contact</p>
           <h2 className="section-title" id="contact-title">Let’s <em>talk.</em></h2>
           <div className="mt-8 flex items-center gap-4">
             <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>
@@ -62,7 +89,7 @@ export function Contact() {
             </div>
             <p className="mt-3 whitespace-pre-line muted text-sm">{plan}</p>
           </div> : <label className="sm:col-span-2">What do you need?
-            <select name="service" defaultValue="General inquiry">
+            <select name="service" value={selectedService} onChange={event => setSelectedService(event.currentTarget.value)}>
               <option value="General inquiry">Let’s figure it out together</option>
               {services.map(({title}) => <option key={title}>{title}</option>)}
             </select>
@@ -76,10 +103,7 @@ export function Contact() {
             <button type="submit" disabled={!ready} className="action primary">Open email draft <ArrowUpRightIcon size={18} weight="bold" /></button>
             <span className="muted text-sm">Review and send in your mail app.</span>
           </div>
-          {draft && draft.plan === plan && <div role="status" className="sm:col-span-2">
-            <p>No mail app? Copy this draft and email it to {profile.email}.</p>
-            <pre className="mt-4 whitespace-pre-wrap wrap-anywhere text-sm muted">{draft.body}</pre>
-          </div>}
+          {draft && draft.plan === plan && <DraftPreview body={draft.body} />}
         </form>
       </div>
     </section>

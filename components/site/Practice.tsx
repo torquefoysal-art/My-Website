@@ -1,20 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRightIcon, PlusIcon, CodeIcon, DeviceMobileIcon, MagnifyingGlassIcon, StackIcon, WrenchIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon, PlusIcon, CodeIcon, DeviceMobileIcon, MagnifyingGlassIcon, StackIcon, WrenchIcon, PenNibIcon } from "@phosphor-icons/react";
 import { services } from "@/lib/content";
 import { ServiceGraphic } from "@/components/scene/ServiceGraphic";
 
-const icons = [CodeIcon, DeviceMobileIcon, MagnifyingGlassIcon, StackIcon, WrenchIcon];
+const icons = [CodeIcon, DeviceMobileIcon, MagnifyingGlassIcon, StackIcon, WrenchIcon, PenNibIcon];
 
 export function Practice() {
   const [active, setActive] = useState<number | null>(0);
   return (
     <section className="wrap section split" id="services" aria-labelledby="services-title">
       <div>
-        <p className="eyebrow"><span className="sun" aria-hidden="true"/>What I do</p>
+        <p className="eyebrow">Capabilities</p>
         <h2 id="services-title" className="section-title">Services<em>.</em></h2>
-        <a href="#contact" className="inline-link">Start a project <ArrowUpRightIcon size={18} weight="bold" /></a>
+        <a href="#contact" className="inline-link">Discuss your needs <ArrowUpRightIcon size={18} weight="bold" /></a>
         <ServiceGraphic index={active ?? 0} />
       </div>
       <div className="service-list">
