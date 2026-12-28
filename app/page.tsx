@@ -1,58 +1,47 @@
-import { Catalog } from "@/components/store/Catalog";
-import { FlyIn } from "@/components/store/FlyIn";
-import { ShirtGraphic } from "@/components/store/ShirtGraphic";
-import { StoreFrame } from "@/components/store/StoreFrame";
-import { shirts } from "@/lib/catalog";
+import { Garage } from "@/components/scene/Garage";
+import { Contact } from "@/components/site/Contact";
+import { Footer } from "@/components/site/Footer";
+import { Hero } from "@/components/site/Hero";
+import { Nav } from "@/components/site/Nav";
+import { Practice } from "@/components/site/Practice";
+import { BriefProvider, Planner } from "@/components/site/Planner";
+import { profile, services } from "@/lib/content";
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  email: profile.email,
+  jobTitle: profile.role,
+  sameAs: [profile.github],
+  knowsAbout: services.map(({title}) => title),
+};
 
 export default function HomePage() {
-  const hero = shirts[0];
-
   return (
-    <StoreFrame>
-      <section className="hero" aria-labelledby="hero-title">
-        <div>
-          <p className="kicker">Race jerseys</p>
-          <h1 id="hero-title">
-            Out of the
-            <em> corner.</em>
-          </h1>
-          <p className="lede">
-            Eight F1 jerseys. Each one leaves a corner of the screen and lands on the grid, one after the next.
-          </p>
-          <a className="button" href="#shop">
-            Enter the grid
-          </a>
-        </div>
-        <div className="hero-stage">
-          <FlyIn from="br">
-            <ShirtGraphic
-              body={hero.colors[0].body}
-              accent={hero.colors[0].collar}
-              number={hero.number}
-              className="tee-hero"
-            />
-          </FlyIn>
-        </div>
-      </section>
-      <Catalog shirts={shirts} />
-      <section className="cuts" id="cuts" aria-labelledby="cuts-title">
-        <p className="kicker">The garage</p>
-        <h2 id="cuts-title">Three lines. Same race cut.</h2>
-        <div>
-          <article>
-            <h3>Grid</h3>
-            <p>The starting jerseys. Carbon, red, and white, numbered so they read at a distance.</p>
-          </article>
-          <article>
-            <h3>Aero</h3>
-            <p>Tighter cloth, same sleeve, a yoke that carries the accent out to the cuff.</p>
-          </article>
-          <article>
-            <h3>Pit</h3>
-            <p>Yellow, green, and silver. The shirts the lane already knows how to see.</p>
-          </article>
-        </div>
-      </section>
-    </StoreFrame>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}/>
+      <a href="#content" className="skip">Skip to content</a>
+      <div id="top" className="absolute top-0 h-4" />
+      <Nav />
+      <BriefProvider>
+        <main id="content">
+          <Hero />
+          <Practice />
+          <Planner />
+          <section className="wrap section about" id="about" aria-labelledby="about-title">
+            <div>
+              <p className="eyebrow">About me</p>
+              <h2 className="section-title" id="about-title">Hi, I’m Foysal.</h2>
+              <p className="body-copy">I’m a full-stack developer who loves motorcycles. I pay attention to the way a bike responds to the smallest input. I want the same feeling when someone taps a button or checks out on a phone.</p>
+              <p className="body-copy">I work directly with business owners, from the first sketch of a website or app through launch, search visibility, and ongoing support.</p>
+            </div>
+            <Garage />
+          </section>
+          <Contact />
+        </main>
+      </BriefProvider>
+      <Footer />
+    </>
   );
 }

@@ -1,44 +1,46 @@
-import { capabilities, method } from "@/lib/content";
+"use client";
+
+import { useState } from "react";
+import { ArrowUpRightIcon, PlusIcon, CodeIcon, DeviceMobileIcon, MagnifyingGlassIcon, StackIcon, WrenchIcon } from "@phosphor-icons/react";
+import { services } from "@/lib/content";
+import { ServiceGraphic } from "@/components/scene/ServiceGraphic";
+
+const icons = [CodeIcon, DeviceMobileIcon, MagnifyingGlassIcon, StackIcon, WrenchIcon];
 
 export function Practice() {
+  const [active, setActive] = useState<number | null>(0);
   return (
-    <section className="section practice" id="practice" aria-labelledby="practice-title">
-      <div className="section-head">
-        <p>02 — Practice</p>
-        <h2 id="practice-title">Quiet work, carefully made.</h2>
+    <section className="wrap section split" id="services" aria-labelledby="services-title">
+      <div>
+        <p className="eyebrow">What I do</p>
+        <h2 id="services-title" className="section-title">Services</h2>
+        <a href="#contact" className="inline-link">Start a project <ArrowUpRightIcon size={18} weight="bold" /></a>
+        <ServiceGraphic index={active ?? 0} />
       </div>
-      <div className="practice-grid">
-        <div className="practice-copy">
-          <p className="statement">
-            Most of the web is loud by habit. I work the other way. A page should explain itself, load cleanly, and still feel as if someone cared about the last detail.
-          </p>
-          <p>
-            I am Foysal Islam, a web developer. I care about the join between design and engineering: the type, the motion, the markup, and the time it takes a page to become useful.
-          </p>
-          <p>
-            The visual language here is geometric on purpose. No stock faces, no spectacle borrowed from somewhere else. Light, proportion, and a single object in the room.
-          </p>
-        </div>
-        <ol className="method">
-          {method.map((step, index) => (
-            <li key={step.title}>
-              <span>0{index + 1}</span>
+      <div className="service-list">
+        {services.map((item, index) => {
+          const Icon = icons[index];
+          const expanded = active === index;
+          return <div className="service" key={item.title}>
+            <h3>
+              <button aria-expanded={expanded} aria-controls={`service-${index}`}
+                onClick={() => setActive(expanded ? null : index)}>
+                <Icon size={27} className="service-icon" />
+                {item.title}
+                <PlusIcon size={24} className="expand" />
+              </button>
+            </h3>
+            <div id={`service-${index}`} aria-hidden={!expanded} className="service-panel">
               <div>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
+                <p>{item.body}</p>
+                <ul className="flex flex-wrap gap-x-5 gap-y-1">
+                  {item.deliverables.map(text => <li key={text}>{text}</li>)}
+                </ul>
               </div>
-            </li>
-          ))}
-        </ol>
+            </div>
+          </div>;
+        })}
       </div>
-      <dl className="capabilities">
-        {capabilities.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
     </section>
   );
 }

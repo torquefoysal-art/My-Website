@@ -1,16 +1,12 @@
 import Link from "next/link";
-import { Paper } from "@/components/news/Paper";
+import { Mark } from "@/components/site/Mark";
 
 export default function NotFound() {
   return (
-    <Paper>
-      <section className="section-hero">
-        <p className="kicker">Missing</p>
-        <h1>That piece is not in this edition.</h1>
-        <p className="dek">
-          The page may have moved, or the slug never made the paper. <Link href="/">Return to the front</Link>.
-        </p>
-      </section>
-    </Paper>
+    <main className="wrap flex min-h-dvh flex-col items-start justify-center gap-8">
+      <Mark />
+      <h1 className="section-title">Page not found</h1>
+      <Link className="action primary" href="/">Return home</Link>
+    </main>
   );
 }

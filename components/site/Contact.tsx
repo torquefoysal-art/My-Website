@@ -1,142 +1,84 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { profile } from "@/lib/content";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { ArrowUpRightIcon, CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import { useBrief } from "./Planner";
+import { profile, services } from "@/lib/content";
 
-type Status = "idle" | "sending" | "ready" | "error";
-
-type Letter = {
-  subject: string;
-  body: string;
-};
-
-const initial = {
-  name: "",
-  email: "",
-  project: "",
-  message: "",
-  company: "",
-};
+const subscribe = () => () => {};
 
 export function Contact() {
-  const [fields, setFields] = useState(initial);
-  const [status, setStatus] = useState<Status>("idle");
-  const [letter, setLetter] = useState<Letter | null>(null);
-  const [error, setError] = useState("");
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const { plan, setPlan } = useBrief();
+  const [copy, setCopy] = useState("");
+  const [draft, setDraft] = useState<{ body: string; plan: string } | null>(null);
 
-  const update = (key: keyof typeof initial, value: string) => {
-    setFields((current) => ({ ...current, [key]: value }));
-  };
-
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setStatus("sending");
-    setError("");
-
+  async function copyAddress() {
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(fields),
-      });
-      const payload = (await response.json()) as { letter?: Letter; error?: string };
-      if (!response.ok || !payload.letter) {
-        setStatus("error");
-        setError(payload.error ?? "The letter could not be prepared.");
-        return;
-      }
-      setLetter(payload.letter);
-      setStatus("ready");
-      try {
-        await navigator.clipboard.writeText(`${payload.letter.subject}\n\n${payload.letter.body}`);
-      } catch {
-        setError("The letter is ready below. Clipboard access was blocked.");
-      }
+      await navigator.clipboard.writeText(profile.email);
+      setCopy("Copied");
     } catch {
-      setStatus("error");
-      setError("The letter could not be prepared. You can still write through GitHub.");
+      setCopy("Select the address to copy it.");
     }
-  };
+  }
+
+  function compose(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const service = plan ? "Business project" : data.get("service");
+    const name = String(data.get("name")).trim();
+    const message = [plan, String(data.get("message")).trim()].filter(Boolean).join("\n\n");
+    const body = `Hi Foysal,\n\n${message}\n\n${name}\n${data.get("email")}`;
+    const query = `subject=${encodeURIComponent(`Project inquiry — ${service}`)}&body=${encodeURIComponent(body)}`;
+    setDraft({ body, plan });
+    window.location.href = `mailto:${profile.email}?${query}`;
+  }
 
   return (
-    <section className="section contact" id="contact" aria-labelledby="contact-title">
-      <div className="section-head">
-        <p>03 — Contact</p>
-        <h2 id="contact-title">Begin a conversation.</h2>
-      </div>
-      <div className="contact-grid">
+    <section className="contact" id="contact" aria-labelledby="contact-title">
+      <div className="wrap section split">
         <div>
-          <p className="section-lead">
-            Tell me what you are making. This form does not store a copy. It prepares a letter on your machine, then you can send it from your own mail or continue on GitHub.
-          </p>
-          <a className="text-link" href={profile.github} rel="noreferrer">
-            github.com/torquefoysal-art
-          </a>
-        </div>
-        <form onSubmit={onSubmit} noValidate>
-          <label className="field">
-            <span>Your name</span>
-            <input
-              name="name"
-              autoComplete="name"
-              required
-              maxLength={80}
-              value={fields.name}
-              onChange={(event) => update("name", event.target.value)}
-            />
-          </label>
-          <label className="field">
-            <span>Email</span>
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={120}
-              value={fields.email}
-              onChange={(event) => update("email", event.target.value)}
-            />
-          </label>
-          <label className="field">
-            <span>The work</span>
-            <input
-              name="project"
-              required
-              maxLength={120}
-              value={fields.project}
-              onChange={(event) => update("project", event.target.value)}
-            />
-          </label>
-          <label className="field">
-            <span>A note</span>
-            <textarea
-              name="message"
-              required
-              maxLength={2000}
-              rows={5}
-              value={fields.message}
-              onChange={(event) => update("message", event.target.value)}
-            />
-          </label>
-          <div className="honey" aria-hidden="true">
-            Company
-            <input
-              tabIndex={-1}
-              autoComplete="off"
-              value={fields.company}
-              onChange={(event) => update("company", event.target.value)}
-            />
+          <p className="eyebrow">Contact</p>
+          <h2 className="section-title" id="contact-title">Let’s talk</h2>
+          <div className="mt-8 flex items-center gap-4">
+            <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>
+            <button className="circle" type="button" onClick={copyAddress} aria-label="Copy email address">
+              {copy === "Copied" ? <CheckIcon size={19}/> : <CopyIcon size={19}/>}
+            </button>
           </div>
-          <button className="button" type="submit" disabled={status === "sending"}>
-            {status === "sending" ? "Preparing" : "Compose the letter"}
-          </button>
-          {error ? <p className="form-note">{error}</p> : null}
-          {status === "ready" && letter ? (
-            <div className="letter" role="status">
-              <p>The letter is ready{error ? "." : " and copied."}</p>
-              <pre>{letter.body}</pre>
+          <p className="muted text-sm mt-2" role="status">{copy}</p>
+        </div>
+        <form className="brief grid gap-6 sm:grid-cols-2" method="post" onSubmit={compose} onChange={() => setDraft(null)}>
+          <label>Your name
+            <input name="name" autoComplete="name" required maxLength={80} pattern=".*\S.*" placeholder="Name"/>
+          </label>
+          <label>Email address
+            <input name="email" autoComplete="email" required maxLength={120} type="email" placeholder="you@company.com"/>
+          </label>
+          {plan ? <div className="sm:col-span-2 attached">
+            <div className="flex justify-between gap-4 font-bold">Your project plan
+              <button type="button" onClick={() => { setPlan(""); setDraft(null); }}>Remove</button>
             </div>
-          ) : null}
+            <p className="mt-3 whitespace-pre-line muted text-sm">{plan}</p>
+          </div> : <label className="sm:col-span-2">What do you need?
+            <select name="service" defaultValue="General inquiry">
+              <option value="General inquiry">Let’s figure it out together</option>
+              {services.map(({title}) => <option key={title}>{title}</option>)}
+            </select>
+          </label>}
+          <label className="sm:col-span-2">Project details{plan && " (optional)"}
+            <textarea name="message" required={!plan} rows={3} maxLength={900}
+              onChange={e => e.currentTarget.setCustomValidity(!e.target.value || e.target.value.trim() ? "" : "Describe your project.")}
+              placeholder="What would you like to build or improve?" />
+          </label>
+          <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
+            <button type="submit" disabled={!ready} className="action primary">Open email draft <ArrowUpRightIcon size={18} weight="bold" /></button>
+            <span className="muted text-sm">Review and send in your mail app.</span>
+          </div>
+          {draft && draft.plan === plan && <div role="status" className="sm:col-span-2">
+            <p>No mail app? Copy this draft and email it to {profile.email}.</p>
+            <pre className="mt-4 whitespace-pre-wrap wrap-anywhere text-sm muted">{draft.body}</pre>
+          </div>}
         </form>
       </div>
     </section>

@@ -1,51 +1,35 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Syne } from "next/font/google";
-import { CartProvider } from "@/components/store/CartProvider";
+import { profile } from "@/lib/content";
+import "@fontsource-variable/manrope";
+import "@fontsource/orbitron/latin-900.css";
 import "./globals.css";
 
-const display = Syne({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const sans = Manrope({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : "http://localhost:3000");
 
+const title = "Foysal Islam — Web Development, Mobile Apps & SEO";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: "Halyard — Race jerseys",
-    template: "%s — Halyard",
-  },
-  description: "Halyard sells eight F1 jerseys. Carbon, red, white, and signal yellow, cut on one race block.",
+  title,
+  description: profile.description,
+  authors: [{ name: profile.name }],
   openGraph: {
-    title: "Halyard — Race jerseys",
-    description: "Eight F1 jerseys. Each one flies in from a corner.",
+    title,
+    description: profile.description,
     type: "website",
+    images: [{ url: "/images/eclipse.webp", width: 1817, height: 866, alt: "A black superbike under an orange eclipse" }],
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07080c",
+  themeColor: "#080809",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
-      <body>
-        <CartProvider>{children}</CartProvider>
-      </body>
-    </html>
-  );
+  return <html lang="en"><body>{children}</body></html>;
 }
