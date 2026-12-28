@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { profile } from "@/lib/content";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "./tailwind.css";
 import "./globals.css";
 

@@ -1,3 +1,4 @@
+import { LiveDemos } from "@/components/demos/LiveDemos";
 import { Garage } from "@/components/scene/Garage";
 import { SampleA } from "@/components/samples/CollectionA";
 import { SampleB } from "@/components/samples/CollectionB";
@@ -7,7 +8,8 @@ import { Portfolio } from "./Portfolio";
 
 export function Work() {
   return (
-    <section id="work" aria-labelledby="portfolio-heading">
+    <section id="work" aria-label="Selected work">
+      <LiveDemos />
       <Portfolio samples={[
         <SampleA index={0} key="venn"/>, <SampleB index={1} key="volt"/>,
         <SampleB index={0} key="orlo"/>, <SampleB index={2} key="traxa"/>,
@@ -17,8 +19,8 @@ export function Work() {
         <SampleC index={2} key="mallow"/>, <SampleC index={3} key="horizon"/>,
       ]}/>
       <div className="wrap demo-intro">
-        <p className="eyebrow">Interactive demos</p>
-        <h2 className="section-title">Try the products<em>.</em></h2>
+        <p className="eyebrow">Product experiences</p>
+        <h2 className="section-title">3D &amp; mobile<em>.</em></h2>
       </div>
       <Garage />
       <article className="commerce" aria-labelledby="shop-heading">

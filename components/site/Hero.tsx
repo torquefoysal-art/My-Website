@@ -48,17 +48,25 @@ export function Hero() {
       previous = p;
       const leaving = ease(p,0,.195);
       const open = ease(p,.34,.74);
-      const end = ease(p,.66,.91);
+      // The last pair has cleared the center by .725, before the lettering appears.
+      const end = ease(p,.725,.785);
+      const more = ease(p,.744,.787);
       screen.style.setProperty("--ride",String(p));
       screen.style.setProperty("--open",String(open));
       screen.style.setProperty("--enter",String(1-leaving));
+      screen.style.setProperty("--clear",String(ease(p,.56,.73)));
       screen.style.setProperty("--finish",String(end));
+      screen.style.setProperty("--more",String(more));
       lead.inert = leaving > .86;
-      finish.inert = end < .7;
+      finish.inert = more < .7;
       const next = p<.23 ? 0 : p<.66 ? 1 : 2;
       if (phase !== next) { phase = next; setScene(next); }
       planes.forEach((panel,i) => {
-        const fly = ease(p,.45+i*.036,.81+i*.028);
+        const passCamera = i >= 4;
+        const pair = Math.floor(i/2);
+        const fly = passCamera ? ease(p,.485,.718) : ease(p,.49 + .022*pair,.72 + .022*pair);
+        panel.style.setProperty("--lift",String(ease(fly,0,.54)));
+        if (passCamera) panel.style.setProperty("--depart",String(ease(fly,.75,1)));
         panel.style.setProperty("--flight",String(fly));
       });
     }
@@ -152,20 +160,20 @@ export function Hero() {
         <div className="wrap hero-layout">
           <div className="hero-copy">
             <p className="eyebrow">Independent digital studio</p>
-            <h1 id="name">Websites<span>.</span><br/>Apps<span>.</span> Brands<span>.</span></h1>
+            <h1 id="name">Websites<span>.</span><br/>Apps<span>.</span> <em>Brands.</em></h1>
             <p className="lede">I’m Foysal Islam. I build websites and mobile apps, design brands and help businesses get found in search.</p>
             <a href="#work" className="action primary">Explore work <ArrowDownRightIcon weight="bold" size={19}/></a>
           </div>
         </div>
         <div className="flythrough" aria-hidden="true">
-          {["venn","volt","form","waypeak","forna","orlo"].map(key=>
+          {["venn","volt","waypeak","form","forna","orlo"].map(key=>
             <div key={key} className="flyer" style={{backgroundImage:'url(/samples/flight-'+key+'.webp)'}}/>
           )}
         </div>
         <div className="work-portal" inert>
-          <p className="eyebrow">Portfolio</p>
-          <p>Selected<br/>work<span>.</span></p>
-          <a href="#work" className="inline-link">Browse all 12 concepts <ArrowDownIcon size={17}/></a>
+          <p className="portal-kicker">Portfolio</p>
+          <h2 className="portal-title"><span>Selected</span> <em>Work</em></h2>
+          <a href="#work">Explore projects <ArrowDownIcon size={17}/></a>
         </div>
         <div className="wrap film-bar">
           <button type="button" className="ride-toggle" onClick={()=>play.current()}>

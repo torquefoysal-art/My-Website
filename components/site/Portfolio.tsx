@@ -42,13 +42,13 @@ export function Portfolio({samples}:{samples:ReactNode[]}) {
     dialog.current?.scrollTo({ top:0,behavior:"instant" });
   }
   return (
-    <div className="wrap gallery">
+    <div className="wrap gallery" id="designs">
       <div className="gallery-head">
         <div>
           <p className="eyebrow">Portfolio</p>
           <h2 className="section-title" id="portfolio-heading">Design concepts<em>.</em></h2>
         </div>
-        <p className="body-copy">Explore twelve original concepts in detail or <a className="demo-link" href="#garage">try the interactive demos <ArrowDownIcon size={17}/></a></p>
+        <p className="body-copy">Explore twelve original concepts in detail or <a className="demo-link" href="#garage">try the 3D configurator <ArrowDownIcon size={17}/></a></p>
       </div>
       <div className="filters" role="group" aria-label="Filter projects">
         {categories.map((category,i)=><button type="button" aria-pressed={group===i} key={category}

@@ -1,0 +1,39 @@
+.live {
+  padding-block:clamp(56px,6.8vw,124px) clamp(62px,7.5vw,130px);
+  border-bottom:1px solid var(--line);
+}
+.head { display:flex; justify-content:space-between; gap:26px; align-items:flex-end; }
+.head h2 { margin-top:22px; font-size:clamp(70px,7.7vw,148px); }
+.head h2 em { font-weight:510; font-style:italic; color:#f3d39b; }
+.intro { width:min(39vw,47ch); font-size:clamp(16px,1.26vw,22px); letter-spacing:-.017em; }
+.intro p { line-height:1.53; color:#bdc4d2; }
+.intro a { margin-top:15px; gap:10px; border-bottom:1px solid #b1bcce73; padding-bottom:3px; }
+.tabs {
+  display:flex; gap:clamp(24px,3.6vw,66px); margin:clamp(26px,3.5vw,70px) 0 28px;
+  border-bottom:1px solid var(--line); scroll-margin-top:10px;
+}
+.tabs button {
+  display:flex; justify-content:center; align-items:center; gap:12px; padding:19px 0;
+  color:#a9b1c1; letter-spacing:-.025em; font-weight:500; font-size:clamp(16px,1.33vw,23px);
+  border-bottom:2px solid transparent; margin-bottom:-1px; scroll-margin-top:10px;
+  transition:color .25s,border-color .25s;
+}
+.tabs button[aria-selected=true] { border-bottom-color:#6594ff; color:white; }
+.tabs button[aria-selected=true] svg { color:#84aaff; }
+.tabs button:hover { color:white; }
+.tabs svg { flex:none; }
+.screen {
+  overflow:clip; border-radius:15px; background:#11141b; box-shadow:0 0 0 1px #94a4c42e;
+}
+.screen:not([hidden]) { animation:show .36s var(--glide) both; }
+@keyframes show { from { opacity:.5; transform:translateY(9px); } }
+@media (max-width:767px) {
+  .live { width:calc(100% - 32px); }
+  .head { align-items:start; flex-direction:column; gap:16px; padding-inline:6px; }
+  .head h2 { margin-top:17px; font-size:clamp(58px,14vw,85px); }
+  .intro { width:100%; }
+  .intro a { margin-top:12px; }
+  .tabs { display:grid; align-items:stretch; grid-template-columns:repeat(3,minmax(0,1fr)); margin:19px 0; gap:6px; }
+  .tabs button { flex-direction:column; font-size:clamp(13px,3.3vw,16px); padding:13px 0; gap:8px; line-height:1.2; text-wrap:balance; justify-content:flex-start; }
+  .screen { border-radius:10px; }
+}
