@@ -10,19 +10,19 @@ const models = [
     finish: "cobalt", name: "R1 Cobalt", edition: "Street", price: 14900,
     power: "92 kW", torque: "166 Nm", range: "240 km", mass: "196 kg",
     description: "An upright riding position and smooth power delivery for the daily commute.",
-    alt: "Cobalt blue electric sport bike from the front left",
+    alt: "Cobalt blue electric roadster from the front left",
   },
   {
     finish: "carbon", name: "R1 Carbon", edition: "Race", price: 19600,
     power: "128 kW", torque: "218 Nm", range: "190 km", mass: "184 kg",
     description: "A lightweight chassis, track suspension and our most powerful motor.",
-    alt: "Black racing motorcycle with gold trim in profile",
+    alt: "Black roadster with gold trim in profile",
   },
   {
     finish: "ice", name: "R1 Ice", edition: "Touring", price: 17800,
     power: "104 kW", torque: "184 Nm", range: "320 km", mass: "215 kg",
     description: "A larger battery and adjustable suspension for longer weekends on the road.",
-    alt: "Pearl white touring motorcycle from the rear",
+    alt: "Pearl white roadster from the rear",
   },
 ] as const;
 

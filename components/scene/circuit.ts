@@ -145,7 +145,7 @@ export function createRide(canvas: HTMLCanvasElement) {
     const travel = 1.6*intro + 3.1*approach + pass*radius*w/h*.7;
     bike.visible = floor.visible = pass < 1;
     renderer.shadowMap.enabled = bike.visible;
-    bike.rotation.y = .49 + (1-intro)*.21 + approach*.41 - pass*.77 + .12*pointerX;
+    bike.rotation.y = .605 + (1-intro)*.14 + approach*.345 - pass*.77 + .12*pointerX;
     front.rotation.z = travel/.595;
     rear.rotation.z = travel/.645;
     for (const wave of waves) wave.visible = p > .42;

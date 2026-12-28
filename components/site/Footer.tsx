@@ -1,29 +1,56 @@
-import { ArrowUpIcon, ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
+import { ArrowUpIcon, ArrowUpRightIcon, GithubLogoIcon } from "@phosphor-icons/react/ssr";
 import { profile } from "@/lib/content";
-import s from "./Contact.module.css";
+import { FooterArt } from "./FooterArt";
+import s from "./Footer.module.css";
 
-// A fixed starfield keeps the server render and hydrated sky identical.
-const stars = Array.from({ length: 120 }, (_, i) =>
-  `M${(i * 971 + i * i * 5) % 1600} ${(i * 171 + i * i * 13) % 329}h.01`
-);
+const sections = [
+  { title: "Studio", links: [
+    ["What I do", "services"], ["How I work", "process"],
+    ["About Foysal", "about"], ["Questions", "faq"],
+  ] },
+  { title: "Work", links: [
+    ["Design portfolio", "designs"], ["Restaurant CRM", "restaurant-crm"],
+    ["Bike store", "bike-store"], ["Pharmacy system", "pharmacy"],
+  ] },
+];
 
 export function Footer() {
   return (
-    <footer className={s.footer}>
-      <div className={s.sky} aria-hidden="true">
-        <svg viewBox="0 0 1600 350" preserveAspectRatio="none" stroke="currentColor" strokeLinecap="round">
-          <path d={stars.slice(0, 83).join("")} strokeWidth="1.6" opacity=".48"/>
-          <path d={stars.slice(83).join("")} strokeWidth="2.7" opacity=".74"/>
-          <path d="M342 51l1 6 6 1-6 1-1 6-1-6-6-1 6-1zM1199 95l1 6 6 1-6 1-1 6-1-6-6-1 6-1z" fill="currentColor"/>
-        </svg>
-        <div className={s.rim}/>
+    <footer id="footer" className={s.footer}>
+      <div className={s.cover}>
+        <div className={`wrap ${s.masthead}`}>
+          <div className={s.signature}>
+            <span>Foysal</span> <em>Studio</em>
+          </div>
+          <div className={s.emblem}><FooterArt /></div>
+        </div>
       </div>
-      <div className={`wrap ${s.signoff}`}>
-        <div className={s.signature}>Foysal <em>Studio</em></div>
+      <div className="wrap">
+        <div className={s.directory}>
+          <div className={s.connect}>
+            <p>Get in touch</p>
+            <a className={s.address} href={`mailto:${profile.email}`}>
+              {profile.email}<ArrowUpRightIcon aria-hidden="true" />
+            </a>
+            <a className={s.github} href={profile.github}>
+              <GithubLogoIcon weight="fill" size={20} aria-hidden="true"/> GitHub <ArrowUpRightIcon size={15} aria-hidden="true" />
+            </a>
+          </div>
+          {sections.map(section => (
+            <nav aria-label={section.title} key={section.title}>
+              <p>{section.title}</p>
+              {section.links.map(([label, id]) => (
+                <a href={`#${id}`} key={id}>{label}<ArrowUpRightIcon size={15} aria-hidden="true" /></a>
+              ))}
+            </nav>
+          ))}
+          <a className={s.up} href="#home" aria-label="Back to top">
+            <span><ArrowUpIcon size={27} aria-hidden="true" /></span>Back to top
+          </a>
+        </div>
         <div className={s.credits}>
-          <span>Designed &amp; built by Foysal Islam</span>
-          <a href={profile.github}>GitHub <ArrowUpRightIcon size={17} /></a>
-          <a href="#home">Back to top <ArrowUpIcon size={17} /></a>
+          <span>© Foysal Studio</span>
+          <span>Designed &amp; built by <strong>{profile.name}</strong></span>
         </div>
       </div>
     </footer>

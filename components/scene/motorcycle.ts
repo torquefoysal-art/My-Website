@@ -10,7 +10,7 @@ const vector = (point: Point) => new THREE.Vector3(...point);
 /** X runs from nose to tail, Y starts at the road. Each wheel rotates about local Z. */
 export function createMotorcycle(blueTrim = false) {
   const motorcycle = new THREE.Group();
-  motorcycle.name = "Electric supersport";
+  motorcycle.name = "Electric roadster";
   const frame = new Map<Finish, THREE.BufferGeometry[]>();
   let batches = frame;
   const paint = (color: number, metalness: number, roughness: number) =>
@@ -34,7 +34,11 @@ export function createMotorcycle(blueTrim = false) {
   const brass = paint(blueTrim ? 0xcdddeb : 0xe5ae4c, 0.74, 0.24);
   brass.emissive.setHex(blueTrim ? 0x101823 : 0x311d04);
   const stop = light(0xff200a);
-  const headlight = light(0xf0f9ff);
+  const headlight = light(0xfffdf2);
+  const reflector = paint(0xc4d4df, .78, .18);
+  reflector.emissive.setHex(0x6c7982);
+  const amber = light(0xff962f);
+  const fork = paint(0xcf9950, .77, .26);
 
   function add(finish: Finish, geo: THREE.BufferGeometry) {
     const group = batches.get(finish) ?? [];
@@ -384,48 +388,42 @@ export function createMotorcycle(blueTrim = false) {
     [1.22, 1.518, 1.664, 1.728, 0.244], [1.775, 1.724, 1.749, 1.773, 0.098]);
   loft(stop, [1.476, 1.596, 1.63, 1.65, 0.131], [1.755, 1.691, 1.716, 1.735, 0.1]);
 
-  // Nose, ram air intake, instrument cluster and smoked screen.
-  loft(carbon, [-1.667, 1.392, 1.409, 1.48, 0.14], [-1.32, 1.278, 1.441, 1.611, 0.347],
-    [-0.94, 1.229, 1.48, 1.687, 0.359], [-0.73, 1.101, 1.409, 1.62, 0.265]);
-  const bow = (z: number) => -1.815 + 2.16 * z * z;
-  const nose = skin(Array.from({ length: 21 }, (_, i): Point[] => {
-    const side = (i - 10) / 10;
-    const z = side * .325;
-    const x = bow(z);
-    return [
-      [-1.12, 1.323, side * .33], [-1.58 + .11 * side ** 2, 1.37, z],
-      [x + .049, 1.399, z], [x + .006, 1.431, z], [x, 1.485, z],
-      [x + .006, 1.538, z], [x + .061, 1.59, z],
-      [-1.36, 1.74 - .09 * side ** 2, side * .341],
-      [-1.15, 1.785 - .142 * side ** 2, side * .36],
-      [-.89, 1.662 - .128 * side ** 2, side * .337],
-    ];
-  }));
-  patch(lacquer, 40, 36, nose);
-  for (const end of [0, 1]) {
-    patch(lacquer, 36, 8, (u, v) => {
-      const edge = nose(end, u);
-      edge.z += (end * 2 - 1) * .025 * Math.sin(Math.PI * v);
-      edge.x += .26 * v;
-      edge.y += v * (1.485 - edge.y);
-      return edge;
-    });
+  // A round, fork-mounted headlamp. All profiles share the tilt of the bucket.
+  const lensCenter = new THREE.Vector3(-1.32, 1.604, 0);
+  const rake = -.14;
+  function headlamp(finish: Finish, ...profile: [radius: number, depth: number][]) {
+    const points = profile.map(([radius, depth]) => new THREE.Vector2(radius, depth));
+    const part = new THREE.LatheGeometry(points, 64);
+    part.rotateZ(Math.PI / 2 + rake).translate(...lensCenter.toArray());
+    add(finish, part);
   }
+  headlamp(onyx, [0, -.233], [.095, -.22], [.164, -.18], [.202, -.119],
+    [.214, -.063], [.215, -.018], [.211, -.006], [.191, -.005]);
+  headlamp(steel, [.209, -.029], [.218, -.025], [.222, -.014], [.222, .009],
+    [.214, .022], [.2, .028], [.19, .022]);
+  headlamp(carbon, [.2, .024], [.194, .029], [.153, .026], [.153, .008]);
+  headlamp(headlight, [.187, .027], [.185, .033], [.168, .033], [.164, .027]);
+  headlamp(steel, [.162, .025], [.155, .028], [.151, .023], [.147, .016]);
+  // The fluted reflector catches light across the full width of the lens.
+  const lensAxis = new THREE.Vector3(0, 0, 1);
+  patch(reflector, 84, 16, (u, v) => {
+    const z = .153 * Math.cos(Math.PI * u);
+    const y = .153 * Math.sin(Math.PI * u) * (2 * v - 1);
+    const depth = .045 - 1.12 * (z*z + y*y) + .0016 * Math.cos(42 * Math.PI * u);
+    return new THREE.Vector3(-depth, y, z)
+      .applyAxisAngle(lensAxis, rake).add(lensCenter);
+  });
 
-  // A continuous, rounded LED strip wraps around the same bow as the fairing.
-  function visor(finish: Finish, width: number, radius: number, offset: number) {
-    patch(finish, 60, 12, (u, v) => {
-      const t = 2 * u - 1;
-      const end = Math.max(0, 5 * Math.abs(t) - 4) * Math.PI / 2;
-      const z = Math.sign(t) * ((width - radius) * Math.min(1, Math.abs(t) / .8) + radius * Math.sin(end));
-      const r = radius * Math.cos(end);
-      return new THREE.Vector3(bow(z) - offset + .012 * (1 - Math.cos(tau * v)),
-        1.485 + r * Math.sin(tau * v), z);
-    }, true);
-  }
-  visor(alloy, .31, .054, .003);
-  visor(glass, .303, .048, .006);
-  visor(headlight, .279, .015, .01);
+  // Steering head, upper and lower triple clamps, and the compact speedometer.
+  rod(onyx, [-1.049, 1.31, 0], [-.869, 1.722, 0], .10, 24);
+  rod(carbon, [-1.021, 1.37, 0], [-.561, 1.444, 0], .124, 22);
+  rod(alloy, [-.9, 1.622, 0], [-.55, 1.497, 0], .078, 20);
+  rod(graphite, [-1.028, 1.378, -.196], [-1.028, 1.378, .196], .063, 16);
+  rod(onyx, [-.891, 1.685, -.197], [-.891, 1.685, .197], .061, 20);
+  rod(onyx, [-.945, 1.685, 0], [-1.069, 1.852, 0], .039);
+  rod(carbon, [-1.106, 1.824, 0], [-1.065, 1.888, 0], .122, 40);
+  rod(alloy, [-1.066, 1.887, 0], [-1.059, 1.9, 0], .124, 40);
+  rod(glass, [-1.06, 1.899, 0], [-1.055, 1.907, 0], .109, 40);
 
   // Fine radiator vanes behind the fork, recessed between the fairings.
   for (let i = 0; i < 22; i++) {
@@ -433,44 +431,30 @@ export function createMotorcycle(blueTrim = false) {
     const x = -.722 - .19 * (y - .54);
     rod(graphite, [x, y, -.277], [x, y, .277], .014, 6);
   }
-  // A thin, convex screen with a swept lip and no flat cap across the cockpit.
-  const screen: Surface = (u, v) => {
-    const side = 2 * v - 1;
-    const rise = Math.sin(u * 1.18) / Math.sin(1.18);
-    return new THREE.Vector3(
-      -1.67 + u * 0.796 + side * side * (0.113 + 0.048 * u),
-      1.591 + 0.44 * rise - side * side * (0.074 + 0.237 * u),
-      side * (0.111 + 0.152 * Math.sin(2.17 * u))
-    );
-  };
-  patch(glass, 24, 18, screen);
-  const lip = (u: number) => Array.from({ length: 11 }, (_, i) => screen(u, i / 10).toArray());
-  wire(onyx, 0.007, ...lip(1));
-  wire(graphite, 0.003, ...lip(0.992));
-  for (const edge of [0, 1]) {
-    const mount = Array.from({ length: 9 }, (_, i) => screen(i / 8, edge).toArray());
-    wire(onyx, 0.011, ...mount);
-    for (const i of [3, 5, 7]) oval(alloy, mount[i], [0.012, 0.012, 0.012]);
-  }
-
-  rod(graphite, [-0.881, 1.708, -0.187], [-0.881, 1.708, 0.187], 0.047);
-  oval(onyx, [-0.918, 1.768, 0], [0.083, 0.108, 0.174]);
-  face(glass, [-0.829, 1.71, -0.147], [-0.896, 1.846, -0.147], [-0.896, 1.846, 0.147], [-0.829, 1.71, 0.147]);
-  for (let i = 0; i < 16; i++) {
-    const z = -0.115 + i * 0.015;
-    face(i < 6 ? signal : graphite, [-0.878, 1.821, z], [-0.878, 1.821, z + 0.01],
-      [-0.872, 1.809, z + 0.01], [-0.872, 1.809, z]);
-  }
 
   for (const s of [-1, 1]) {
     const p = (x: number, y: number, z: number): Point => [x, y, z * s];
     const bolt = (x: number, y: number, z: number, r = 0.015) =>
       rod(steel, p(x, y, z), p(x, y, z + 0.008), r, 6);
 
-    // Upside-down forks with separate sliders, lines, clamps and clip-ons.
+    // Mounts wrap around the fork tubes and bolt to the headlight bucket.
+    for (const h of [1.378, 1.685]) {
+      const x = -.86 + (h - 1.75) * .462;
+      rod(onyx, p(x-.019,h-.043,.185), p(x+.019,h+.043,.185), .083, 24);
+      bolt(x, h, .263, .022);
+      rod(graphite, p(x,h,.218), p(-1.228,1.599,.22), .026, 12);
+    }
+    rod(onyx, p(-1.232,1.601,.169), p(-1.232,1.601,.241), .047, 24);
+    bolt(-1.232, 1.601, .241, .026);
+    rod(rubber, p(-1.06,1.402,.192), p(-1.06,1.402,.332), .02);
+    oval(onyx, p(-1.065,1.402,.37), [.044,.033,.075]);
+    oval(amber, p(-1.093,1.402,.37), [.021,.023,.062]);
+    wire(rubber, .014, p(-1.157,1.611,.078), p(-1.13,1.497,.13), p(-.979,1.523,.18), p(-.813,1.574,.123));
+
+    // Upside-down forks with separate sliders and brake lines.
     rod(steel, p(-1.393, 0.595, 0.185), p(-1.178, 1.06, 0.185), 0.044);
     rod(carbon, p(-1.392, 0.595, 0.185), p(-1.338, 0.712, 0.185), 0.064);
-    rod(copper, p(-1.22, 0.97, 0.185), p(-0.86, 1.75, 0.185), 0.064);
+    rod(fork, p(-1.22, 0.97, 0.185), p(-0.86, 1.75, 0.185), 0.064, 24);
     rod(alloy, p(-0.866, 1.74, 0.185), p(-0.854, 1.767, 0.185), 0.058);
     rod(carbon, p(-0.856, 1.763, 0.185), p(-0.85, 1.778, 0.185), 0.031, 6);
     rod(graphite, p(-1.23, 0.95, 0.185), p(-1.19, 1.04, 0.185), 0.074);
@@ -483,33 +467,31 @@ export function createMotorcycle(blueTrim = false) {
     seam(brass, guard, s, [0.315, 0.176, 0.013], [0.724, 0.327, 0.083], [0.945, 0.543, 0.012]);
     bolt(-1.276, 0.93, 0.24);
     bolt(-1.31, 0.764, 0.242);
-    wire(rubber, 0.011, p(-1.1, 0.686, 0.179), p(-1.07, 0.91, 0.234), p(-1.093, 1.25, 0.237), p(-0.82, 1.7, 0.316));
-    rod(graphite, p(-0.912, 1.69, 0.019), p(-0.766, 1.706, 0.413), 0.041);
-    rod(rubber, p(-0.766, 1.706, 0.402), p(-0.681, 1.681, 0.606), 0.041);
-    rod(alloy, p(-0.681, 1.681, 0.606), p(-0.674, 1.677, 0.624), 0.045);
-    rod(carbon, p(-0.814, 1.71, 0.344), p(-0.764, 1.71, 0.414), 0.064, 8);
-    wire(alloy, 0.013, p(-0.813, 1.728, 0.377), p(-0.857, 1.735, 0.446), p(-0.804, 1.707, 0.606));
-    oval(steel, p(-0.804, 1.707, 0.606), [0.018, 0.018, 0.018]);
-    rod(brass, p(-0.786, 1.7, 0.397), p(-0.778, 1.7, 0.411), 0.058);
-    rod(onyx, p(-0.686, 1.682, 0.597), p(-0.679, 1.681, 0.61), 0.049);
-    rod(brass, p(-0.674, 1.677, 0.624), p(-0.67, 1.676, 0.634), 0.028, 8);
-    oval(stop, p(-0.756, 1.734, 0.376), [0.018, 0.021, 0.014]);
-    wire(rubber, 0.009, p(-0.774, 1.704, 0.403), p(-0.922, 1.744, 0.343),
-      p(-0.987, 1.678, 0.217), p(-0.792, 1.614, 0.219));
-    if (s < 0) {
-      rod(alloy, p(-0.804, 1.712, 0.322), p(-0.824, 1.782, 0.318), 0.023);
-      rod(graphite, p(-0.824, 1.772, 0.318), p(-0.824, 1.843, 0.318), 0.049, 20);
-      rod(onyx, p(-0.824, 1.843, 0.318), p(-0.824, 1.861, 0.318), 0.056, 20);
-    }
-
-    // Low bar-end mirrors leave the windscreen silhouette uninterrupted.
-    wire(onyx, .019, p(-.675, 1.679, .612), p(-.701, 1.737, .669), p(-.769, 1.758, .675));
-    oval(onyx, p(-.795, 1.78, .66), [.058, .055, .102], 0, s * .22);
-    oval(alloy, p(-.768, 1.78, .656), [.036, .05, .094], 0, s * .22);
-    oval(glass, p(-.757, 1.78, .654), [.03, .046, .089], 0, s * .22);
+    wire(rubber, .011, p(-1.1,.686,.179), p(-1.07,.91,.234), p(-1.093,1.25,.237),
+      p(-.916,1.593,.238), p(-.818,1.855,.357));
+    // Tubular handlebar on short risers, with low mirrors and brake levers.
+    rod(onyx, p(-.891,1.699,.091), p(-.841,1.805,.091), .037, 16);
+    wire(alloy, .029, p(-.841,1.805,0), p(-.841,1.805,.155), p(-.826,1.841,.283),
+      p(-.766,1.866,.404), p(-.681,1.841,.622));
+    rod(carbon, p(-.838,1.806,.058), p(-.838,1.806,.125), .045, 16);
+    rod(rubber, p(-.766,1.866,.402), p(-.681,1.841,.606), .041, 16);
+    rod(alloy, p(-.681,1.841,.606), p(-.674,1.837,.624), .045);
+    rod(carbon, p(-.814,1.858,.344), p(-.764,1.87,.414), .064, 12);
+    wire(alloy, .013, p(-.813,1.888,.377), p(-.871,1.895,.446), p(-.804,1.867,.606));
+    oval(steel, p(-.804,1.867,.606), [.018,.018,.018]);
+    rod(brass, p(-.786,1.86,.397), p(-.778,1.86,.411), .058);
+    rod(onyx, p(-.686,1.842,.597), p(-.679,1.841,.61), .049);
+    rod(brass, p(-.674,1.837,.624), p(-.67,1.836,.634), .028, 8);
+    oval(stop, p(-.756,1.894,.376), [.018,.021,.014]);
+    wire(rubber, .011, p(-.774,1.864,.403), p(-.946,1.888,.343),
+      p(-.987,1.71,.217), p(-.792,1.614,.219));
+    wire(onyx, .018, p(-.675,1.839,.612), p(-.701,1.875,.672), p(-.78,1.91,.699));
+    oval(onyx, p(-.798,1.935,.681), [.055,.071,.097], 0, s*.22);
+    oval(alloy, p(-.769,1.935,.677), [.034,.063,.088], 0, s*.22);
+    oval(glass, p(-.757,1.935,.675), [.03,.06,.084], 0, s*.22);
     for (let i = 0; i < 9; i++) {
-      const z = 0.421 + i * 0.02, x = -0.76 + i * 0.0083, y = 1.704 - i * 0.0025;
-      rod(tread, p(x, y, z), p(x + 0.001, y, z + 0.005), 0.043);
+      const z = .421 + i * .02, x = -.76 + i * .0083, y = 1.864 - i * .0025;
+      rod(tread, p(x,y,z), p(x+.001,y,z+.005), .043);
     }
 
     // Swingarm, torque pivot, frame spars and foot controls.
@@ -572,55 +554,35 @@ export function createMotorcycle(blueTrim = false) {
       p(0.07, 1.157, 0.352), p(-0.034, 1.142, 0.334));
     wire(copper, 0.023, p(0.054, 0.451, 0.3), p(0.325, 0.467, 0.29), p(0.46, 0.663, 0.251), p(0.386, 0.892, 0.27));
 
-    // The upper cowl folds under the light bar and sweeps back around the tank.
+    // A short tank shroud leaves the fork, cooler and frame in view.
     const cowl = panel(lacquer, [
-      [p(-1.55, 1.46, 0.295), p(-1.539, 1.431, 0.32), p(-1.543, 1.395, 0.315), p(-1.579, 1.368, 0.232)],
-      [p(-1.409, 1.615, 0.309), p(-1.406, 1.484, 0.361), p(-1.395, 1.407, 0.378), p(-1.413, 1.332, 0.272)],
-      [p(-1.085, 1.645, 0.347), p(-1.079, 1.513, 0.422), p(-1.063, 1.401, 0.454), p(-1.093, 1.275, 0.316)],
-      [p(-0.782, 1.526, 0.339), p(-0.789, 1.471, 0.436), p(-0.741, 1.401, 0.504), p(-0.807, 1.244, 0.394)],
-      [p(-0.476, 1.571, 0.382), p(-0.485, 1.531, 0.445), p(-0.446, 1.452, 0.477), p(-0.519, 1.341, 0.359)],
-      [p(-0.19, 1.589, 0.406), p(-0.145, 1.541, 0.441), p(-0.116, 1.475, 0.449), p(-0.195, 1.394, 0.389)],
-      [p(0.143, 1.423, 0.304), p(0.183, 1.415, 0.345), p(0.179, 1.391, 0.361), p(0.133, 1.361, 0.323)],
+      [p(-.796,1.417,.25), p(-.818,1.336,.323), p(-.783,1.281,.307)],
+      [p(-.597,1.54,.329), p(-.629,1.417,.428), p(-.558,1.154,.391)],
+      [p(-.31,1.628,.386), p(-.364,1.46,.461), p(-.262,1.213,.393)],
+      [p(-.058,1.599,.408), p(-.107,1.502,.443), p(-.099,1.323,.373)],
+      [p(.183,1.438,.31), p(.152,1.399,.334), p(.111,1.335,.31)],
     ]);
-    seam(brass, cowl, s, [0.285, 0.577, 0.003], [0.54, 0.641, 0.078],
-      [0.802, 0.576, 0.102], [0.996, 0.67, 0.018]);
-    seam(signal, cowl, s, [0.395, 0.644, 0], [0.564, 0.679, 0.017],
-      [0.802, 0.623, 0.023], [0.977, 0.69, 0]);
-    const intake = panel(onyx, [
-      [p(-0.783, 1.364, 0.48), p(-0.692, 1.284, 0.469), p(-0.693, 1.232, 0.432)],
-      [p(-0.407, 1.425, 0.461), p(-0.342, 1.28, 0.345), p(-0.196, 1.107, 0.364)],
-      [p(-0.089, 1.462, 0.443), p(-0.084, 1.312, 0.353), p(-0.039, 1.178, 0.348)],
-      [p(0.184, 1.396, 0.361), p(0.164, 1.318, 0.361), p(0.138, 1.281, 0.355)],
-    ]);
-    seam(graphite, intake, s, [0.12, 0.18, 0.03], [0.45, 0.29, 0.105], [0.96, 0.361, 0.014]);
-    for (let i = 0; i < 9; i++) {
-      const u = 0.295 + i * 0.063;
-      seam(graphite, intake, s, [u, 0.39, 0.02], [u - 0.034, 0.578, 0.087], [u - 0.079, 0.935, 0.012]);
-    }
-
-    // Curved side blades wrap into the radiator, with the emblem following their surface.
-    const blade = panel(lacquer, [
-      [p(-0.982, 1.338, 0.421), p(-0.858, 1.014, 0.367), p(-0.788, 0.679, 0.307), p(-0.718, 0.345, 0.254)],
-      [p(-0.794, 1.359, 0.49), p(-0.738, 1.012, 0.461), p(-0.661, 0.671, 0.416), p(-0.649, 0.33, 0.328)],
-      [p(-0.576, 1.398, 0.48), p(-0.524, 1.047, 0.478), p(-0.499, 0.743, 0.433), p(-0.595, 0.338, 0.36)],
-      [p(-0.38, 1.424, 0.458), p(-0.293, 1.102, 0.452), p(-0.305, 0.819, 0.397), p(-0.381, 0.527, 0.361)],
-      [p(-0.32, 1.414, 0.44), p(-0.139, 1.122, 0.395), p(-0.187, 0.891, 0.348), p(-0.255, 0.753, 0.363)],
-    ]);
-    seam(brass, blade, s, [0.389, 0.988, 0.008], [0.564, 0.891, 0.027],
-      [0.878, 0.722, 0.045], [0.999, 0.51, 0.008]);
-    seam(signal, blade, s, [0.415, 0.97, 0], [0.564, 0.908, 0.01],
-      [0.884, 0.74, 0.014], [0.993, 0.551, 0]);
-    for (const u of [0.055, 0.099, 0.143]) {
-      seam(onyx, blade, s, [u + 0.077, 0.127, 0.02], [u + 0.028, 0.371, 0.118], [u, 0.581, 0.007]);
-    }
+    seam(brass, cowl, s, [.002,.64,.03], [.238,.93,.038], [.542,.924,.029], [.996,.7,.008]);
     const foil = (x: number, y: number) => {
-      const point = blade(0.51 + (x - 25) * s * 0.0083, 0.305 + y * 0.0063 - x * s * 0.0008);
-      point.z += s * 0.004;
+      const point = cowl(.475 + (x-25)*s*.0044, .322 + y*.0076);
+      point.z += s*.005;
       return point;
     };
-    patch(brass, 12, 3, (u, v) => foil(12 - 7 * v + (42 - v) * u, v * 10));
-    patch(brass, 12, 3, (u, v) => foil(13 - v * 5 + (30 - 3 * v) * u, 14 + v * 10));
-    patch(brass, 6, 4, (u, v) => foil(8 - 8 * v + (13 - 2 * v) * u, 24 + v * 14));
+    patch(brass, 12, 3, (u,v) => foil(12 - 7*v + (42-v)*u, v*10));
+    patch(brass, 12, 3, (u,v) => foil(13 - v*5 + (30-3*v)*u, 14+v*10));
+    patch(brass, 6, 4, (u,v) => foil(8 - 8*v + (13-2*v)*u, 24+v*14));
+
+    // Finned battery casing, side rails and coolant hoses.
+    rod(onyx, p(-.842,1.248,.288), p(-.655,.49,.288), .028);
+    rod(graphite, p(-.692,1.32,.32), p(-.392,.395,.344), .052, 14);
+    rod(alloy, p(-.651,1.25,.322), p(-.23,1.016,.317), .034, 14);
+    for (let i=0; i<15; i++) {
+      const y = .515 + .041*i;
+      rod(graphite, p(-.441-.013*i,y,.318), p(-.238,y,.319), .017, 8);
+    }
+    wire(onyx, .035, p(-.721,1.095,.292), p(-.702,.918,.322), p(-.587,.601,.355), p(-.324,.452,.295));
+    wire(alloy, .019, p(-.756,1.044,.262), p(-.739,.877,.294), p(-.652,.549,.337), p(-.353,.399,.295));
+    for (const y of [.578,.821,1.091]) bolt(-.392-(y-.395)*.33, y, .389, .021);
 
     const keel = panel(onyx, [
       [p(-0.622, 0.435, 0.341), p(-0.601, 0.352, 0.362), p(-0.623, 0.274, 0.228)],
