@@ -50,16 +50,16 @@ export function Hero() {
       rider?.dispose();
       rider = undefined;
     }
-    function update(p:number) {
+    function update(p:number, approach:number, pass:number) {
       if (previous === p) return;
       previous = p;
       const leaving = ease(p,0,.195);
-      const open = ease(p,.34,.74);
+      const open = ease(p,.39,.59);
       // The last pair has cleared the center by .725, before the lettering appears.
       const end = ease(p,.725,.785);
       const more = ease(p,.744,.787);
-      screen.style.setProperty("--ride",String(p));
-      screen.style.setProperty("--approach",String(ease(p,.025,.385)));
+      screen.style.setProperty("--pass",String(pass));
+      screen.style.setProperty("--approach",String(approach));
       screen.style.setProperty("--open",String(open));
       screen.style.setProperty("--enter",String(1-leaving));
       screen.style.setProperty("--clear",String(ease(p,.56,.73)));
@@ -73,8 +73,8 @@ export function Hero() {
       planes.forEach((panel,i) => {
         const passCamera = i >= 4;
         const pair = Math.floor(i/2);
-        const fly = passCamera ? ease(p,.485,.718) : ease(p,.49 + .022*pair,.72 + .022*pair);
-        panel.style.setProperty("--lift",String(ease(fly,0,.54)));
+        const fly = passCamera ? ease(p,.389,.703) : ease(p,.394 + .022*pair,.72 + .022*pair);
+        panel.style.setProperty("--lift",String(ease(fly,0,.34)));
         if (passCamera) panel.style.setProperty("--depart",String(ease(fly,.75,1)));
         panel.style.setProperty("--flight",String(fly));
       });
@@ -92,7 +92,9 @@ export function Hero() {
         if (elapsed >= 1) stop();
       }
       if (reduced) { p = 0; stop(); }
-      update(p);
+      const approach = ease(p,0,.36);
+      const pass = ease(p,.31,.57);
+      update(p, approach, pass);
       const delta = Math.min(.07,(now-last)/1000);
       if (rider) {
         if (!start) start = now;
@@ -103,7 +105,8 @@ export function Hero() {
         // If the poster is already visible on a slow connection, match it
         // instead of jumping backwards to the beginning of the ride.
         const intro = reduced || start-mounted>1200 ? 1 : 1-Math.pow(1-Math.min(1,(now-start)/1850+p*10),3);
-        rider.render(reduced ? 0 : t, p, intro, reduced ? 0 : x, reduced ? 0 : y);
+        rider.render({ time:reduced ? 0 : t, progress:p, approach, pass, intro,
+          pointerX:reduced ? 0 : x, pointerY:reduced ? 0 : y });
       }
       const settling = Math.abs(tx-x)+Math.abs(ty-y)>.009;
       if (!reduced && (playback || (rider && p<.98 && (now-start<2150 || settling)))) request();
@@ -172,21 +175,16 @@ export function Hero() {
   return (
     <section id="home" className="ride" aria-labelledby="name" ref={root}>
       <div className="film">
-        <link rel="preload" href="/images/eclipse.webp" as="image" fetchPriority="high"/>
+        <link rel="preload" href="/images/terrace.webp" as="image" fetchPriority="high"/>
         <div className="horizon" aria-hidden="true"/>
         <div className="bike-poster" aria-hidden="true"/>
         <canvas ref={canvas} aria-hidden="true"/>
         <div className="shading" aria-hidden="true"/>
         <div className="wrap hero-layout">
           <div className="hero-copy">
-            <p className="eyebrow">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-                <path d="M12 0C13.5 10 14 10.5 24 12C14 13.5 13.5 14 12 24C10.5 14 10 13.5 0 12C10 10.5 10.5 10 12 0Z"/>
-              </svg>
-              Independent web studio
-            </p>
+            <p className="eyebrow">Independent web studio</p>
             <h1 id="name"><span>Digital</span> <em>in motion.</em></h1>
-            <p className="lede">Websites, mobile apps and SEO for growing businesses. Designed and built by Foysal Islam.</p>
+            <p className="lede">I’m Foysal Islam. I build websites and mobile apps, and help businesses grow through SEO.</p>
             <a href="#work" className="action primary">Explore work <ArrowDownRightIcon weight="bold" size={19}/></a>
           </div>
         </div>
