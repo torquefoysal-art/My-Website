@@ -21,7 +21,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
   scene.environmentIntensity = 0.8;
   const key = new THREE.DirectionalLight(0xfff8f5, 2.8);
   key.position.set(-3, 5, 4);
-  const rim = new THREE.DirectionalLight(0xff4c14, 5);
+  const rim = new THREE.DirectionalLight(0x7193ff, 4.2);
   rim.position.set(1, 2, -2);
   scene.add(key, rim);
   const bike = createMotorcycle();
@@ -48,14 +48,18 @@ export function createStudio(canvas: HTMLCanvasElement) {
   shadow.rotation.x = -Math.PI / 2;
   bike.add(shadow);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let angle = -0.6;
+  const front = bike.getObjectByName("front-wheel")!;
+  const rear = bike.getObjectByName("rear-wheel")!;
+  const lacquer = bike.children.find(part => part instanceof THREE.Mesh && part.material.name === "paint") as THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
+  let angle = 0;
   let goal = angle;
   let pitch = .18;
   let zoom = 1;
   let targetZoom = 1;
   let distance = 8;
   let drag: { x: number; y: number; id: number } | null = null;
-  let idle = true;
+  let route = .5;
+  let followRoute = true;
   let visible = false;
   let frameId = 0;
   let last = 0;
@@ -66,19 +70,33 @@ export function createStudio(canvas: HTMLCanvasElement) {
 
   function draw(now: number) {
     frameId = 0;
-    const dt = Math.min((now - last) * .001, .05);
+    const dt = Math.min((now - last) * .001, .2);
     last = now;
-    const spin = idle && !motion.matches;
-    if (spin) goal += dt * .22;
+    // Map the actual distance through the viewport to a reversible tracking shot.
+    const rect = canvas.getBoundingClientRect();
+    const next = motion.matches ? .5 : THREE.MathUtils.clamp(
+      (innerHeight - rect.top) / (innerHeight + rect.height), 0, 1
+    );
+    const glide = motion.matches ? 1 : 1 - Math.exp(-dt * 10);
+    route += (next - route) * glide;
+    const t = route - .5;
+    const travel = 6 * t;
+    const entry = Math.max(0, -t);
+    const exit = Math.max(0, t - .08);
+    bike.position.x = 8.5 * entry * entry - 8.5 * exit * exit;
+    front.rotation.z = travel / .595;
+    rear.rotation.z = travel / .645;
+    if (followRoute) goal = -.48 + 2.34 * t;
+
     const follow = motion.matches || drag ? 1 : 1 - Math.exp(-dt * 12);
     angle += (goal - angle) * follow;
     zoom += (targetZoom - zoom) * follow;
-    const radius = distance / zoom;
+    const radius = (distance + 4.2 * t * t) / zoom;
     camera.position.set(0, 1 + Math.sin(pitch) * radius, Math.cos(pitch) * radius);
     camera.lookAt(0, 1, 0);
     bike.rotation.y = -angle;
     renderer.render(scene, camera);
-    if (spin || Math.abs(goal - angle) + Math.abs(targetZoom - zoom) > .0005) requestDraw();
+    if (Math.abs(next - route) + Math.abs(goal - angle) + Math.abs(targetZoom - zoom) > .0005) requestDraw();
   }
 
   function resize() {
@@ -93,7 +111,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
   function down(e: PointerEvent) {
     if (drag || e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
-    idle = false;
+    followRoute = false;
     goal = angle;
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
   }
@@ -110,6 +128,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
   sizeObserver.observe(canvas);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if (!visible) followRoute = true;
     if (visible) requestDraw();
   });
   observer.observe(canvas);
@@ -117,10 +136,11 @@ export function createStudio(canvas: HTMLCanvasElement) {
   canvas.addEventListener("pointermove", move);
   canvas.addEventListener("lostpointercapture", release);
   motion.addEventListener("change", requestDraw);
+  window.addEventListener("scroll", requestDraw, {passive:true});
 
   return {
     turn(direction: number) {
-      idle = false;
+      followRoute = false;
       goal += direction * Math.PI / 4;
       requestDraw();
     },
@@ -128,10 +148,9 @@ export function createStudio(canvas: HTMLCanvasElement) {
       targetZoom = close ? 1.42 : 1;
       requestDraw();
     },
-    wireframe(wire: boolean) {
-      for (const part of bike.children) {
-        if (part instanceof THREE.Mesh && part !== shadow) part.material.wireframe = wire;
-      }
+    paint(color: string) {
+      lacquer.material.color.set(color);
+      lacquer.material.metalness = color === "#f7f4ea" ? .38 : .78;
       requestDraw();
     },
     dispose() {
@@ -142,6 +161,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("lostpointercapture", release);
       motion.removeEventListener("change", requestDraw);
+      window.removeEventListener("scroll", requestDraw);
       bike.traverse(part => {
         if (part instanceof THREE.Mesh) {
           part.geometry.dispose();

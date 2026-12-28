@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { ArrowDownRightIcon, CheckIcon, PlusIcon } from "@phosphor-icons/react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { ArrowDownRightIcon, CheckIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 
 const goals = [
   {
@@ -63,6 +63,7 @@ export function BriefProvider({ children }: { children: ReactNode }) {
 
 export function Planner() {
   const { setPlan } = useBrief();
+  const dialog = useRef<HTMLDialogElement>(null);
   const [fromScratch, setFromScratch] = useState(true);
   const [choices, setChoices] = useState<Goal[]>(["leads"]);
   const selected = recommend(choices, fromScratch);
@@ -77,8 +78,12 @@ export function Planner() {
   }
 
   return (
-    <section className="planner" id="planner" aria-labelledby="planner-title">
-      <div className="wrap section">
+    <>
+      <button type="button" className="inline-link" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+        Help me plan my project <ArrowDownRightIcon size={18}/>
+      </button>
+      <dialog className="dialog" aria-labelledby="planner-title" ref={dialog}>
+        <button aria-label="Close planner" type="button" className="close circle" onClick={() => dialog.current?.close()}><XIcon size={20}/></button>
         <p className="eyebrow">Project planner</p>
         <h2 className="section-title" id="planner-title">What’s your goal?</h2>
         <div className="plan-grid grid md:grid-cols-2">
@@ -112,12 +117,12 @@ export function Planner() {
                 </li>)}
               </ol>
             </div>
-            {selected.length > 0 && <a className="action primary" href="#contact" onClick={() => setPlan(summary)}>
+            {selected.length > 0 && <a className="action primary" href="#contact" onClick={() => { setPlan(summary); dialog.current?.close(); }}>
               Use this plan <ArrowDownRightIcon size={19} weight="bold" />
             </a>}
           </div>
         </div>
-      </div>
-    </section>
+      </dialog>
+    </>
   );
 }

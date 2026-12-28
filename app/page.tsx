@@ -1,10 +1,10 @@
-import { Garage } from "@/components/scene/Garage";
 import { Contact } from "@/components/site/Contact";
 import { Footer } from "@/components/site/Footer";
 import { Hero } from "@/components/site/Hero";
 import { Nav } from "@/components/site/Nav";
 import { Practice } from "@/components/site/Practice";
-import { BriefProvider, Planner } from "@/components/site/Planner";
+import { Work } from "@/components/site/Work";
+import { BriefProvider } from "@/components/site/Planner";
 import { profile, services } from "@/lib/content";
 
 const person = {
@@ -27,16 +27,20 @@ export default function HomePage() {
       <BriefProvider>
         <main id="content">
           <Hero />
+          <Work />
           <Practice />
-          <Planner />
-          <section className="wrap section about" id="about" aria-labelledby="about-title">
-            <div>
-              <p className="eyebrow">About me</p>
-              <h2 className="section-title" id="about-title">Hi, I’m Foysal.</h2>
-              <p className="body-copy">I’m a full-stack developer who loves motorcycles. I pay attention to the way a bike responds to the smallest input. I want the same feeling when someone taps a button or checks out on a phone.</p>
-              <p className="body-copy">I work directly with business owners, from the first sketch of a website or app through launch, search visibility, and ongoing support.</p>
+          <section className="about" id="about" aria-labelledby="about-title">
+            <div className="wrap section split">
+              <div>
+                <p className="eyebrow"><span className="sun" aria-hidden="true"/>Behind the studio</p>
+                <h2 className="section-title" id="about-title">Foysal <em>Islam.</em></h2>
+              </div>
+              <div className="about-copy">
+                <p>I work directly with business owners to design, build, and improve the digital side of their business.</p>
+                <p className="body-copy">I start with a question. What should a customer be able to do faster? It might be finding a service, booking an appointment, or buying a product on their phone. That’s the first thing I design and test.</p>
+                <p className="body-copy">I stay involved after launch, using search data and customer feedback to decide what to improve next.</p>
+              </div>
             </div>
-            <Garage />
           </section>
           <Contact />
         </main>

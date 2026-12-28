@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowUpRightIcon, CheckIcon, CopyIcon } from "@phosphor-icons/react";
-import { useBrief } from "./Planner";
+import { Planner, useBrief } from "./Planner";
 import { profile, services } from "@/lib/content";
 
 const subscribe = () => () => {};
@@ -38,8 +38,8 @@ export function Contact() {
     <section className="contact" id="contact" aria-labelledby="contact-title">
       <div className="wrap section split">
         <div>
-          <p className="eyebrow">Contact</p>
-          <h2 className="section-title" id="contact-title">Let’s talk</h2>
+          <p className="eyebrow"><span className="sun" aria-hidden="true"/>Contact</p>
+          <h2 className="section-title" id="contact-title">Let’s <em>talk.</em></h2>
           <div className="mt-8 flex items-center gap-4">
             <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>
             <button className="circle" type="button" onClick={copyAddress} aria-label="Copy email address">
@@ -47,6 +47,7 @@ export function Contact() {
             </button>
           </div>
           <p className="muted text-sm mt-2" role="status">{copy}</p>
+          <Planner />
         </div>
         <form className="brief grid gap-6 sm:grid-cols-2" method="post" onSubmit={compose} onChange={() => setDraft(null)}>
           <label>Your name

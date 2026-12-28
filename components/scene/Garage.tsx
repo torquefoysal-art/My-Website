@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowsOutSimpleIcon, ArrowsInSimpleIcon, CubeIcon, CubeTransparentIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, ArrowCounterClockwiseIcon, MagnifyingGlassPlusIcon, MagnifyingGlassMinusIcon } from "@phosphor-icons/react";
 import type { createStudio } from "./studio";
 
 type Controller = ReturnType<typeof createStudio>;
+const colors = [
+  ["Carbon", "#121417"], ["Cobalt", "#1641fc"], ["Porcelain", "#f7f4ea"], ["Champagne", "#c69955"],
+] as const;
 
 export function Garage() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const controls = useRef<Controller>(null);
   const [state, setState] = useState<"loading" | "live" | "fallback">("loading");
-  const [mesh, setMesh] = useState(false);
+  const [selected, setSelected] = useState(0);
   const [large, setLarge] = useState(false);
 
   useEffect(() => {
@@ -30,7 +33,7 @@ export function Garage() {
         if (!controls.current) fallback();
         else setState("live");
       }).catch(() => { if (!disposed) fallback(); });
-    }, { rootMargin: "400px" });
+    }, { rootMargin: "620px" });
     observer.observe(el);
     el.addEventListener("webglcontextlost", fallback);
     return () => {
@@ -42,27 +45,37 @@ export function Garage() {
   }, []);
 
   return (
-    <div id="garage" className="garage" role="group" aria-label="3D garage">
-      <div className="garage-label flex items-center justify-between">
-        <strong>3D Garage</strong>
-        <span>{state === "live" ? "Drag to rotate" : state === "loading" ? "Loading model…" : "Static preview"}</span>
+    <article className="showroom" id="garage" aria-labelledby="bike-heading">
+      <div className="wrap project-grid">
+        <div className="project-caption">
+          <div className="index-label"><b>01</b> Interactive web</div>
+          <h3 id="bike-heading">A showroom<br/>in your <em>browser.</em></h3>
+          <p>Let customers see a product from every angle and try a finish before they order.</p>
+          {state === "live" ? <div className="swatches" role="group" aria-label="Paint finish">
+            {colors.map(([name, value], i) =>
+              <button key={name} aria-pressed={selected === i} aria-label={name} title={name}
+                onClick={() => { controls.current?.paint(value); setSelected(i); }}>
+                <span style={{backgroundColor:value}} />
+              </button>
+            )}
+            <span aria-live="polite">{colors[selected][0]}</span>
+          </div> : <p className="preview-note">{state === "loading" ? "Loading interactive preview…" : "Static preview · WebGL unavailable"}</p>}
+        </div>
+        <div className="product-view">
+          <div className={`stage ${state}`}>
+            <canvas ref={canvas} aria-label="Interactive 3D motorcycle. Drag horizontally to spin or use the rotation buttons."/>
+          </div>
+          {state === "live" && <div className="bike-controls">
+            <button className="circle" aria-label="Rotate left" title="Rotate left" onClick={() => controls.current?.turn(-1)}><ArrowCounterClockwiseIcon size={19}/></button>
+            <button className="circle" aria-label="Rotate right" title="Rotate right" onClick={() => controls.current?.turn(1)}><ArrowClockwiseIcon size={19}/></button>
+            <button className="circle" aria-label={large ? "Zoom out" : "Zoom in"} aria-pressed={large}
+              onClick={() => { controls.current?.zoom(!large); setLarge(!large); }}>
+              {large ? <MagnifyingGlassMinusIcon size={20}/> : <MagnifyingGlassPlusIcon size={20}/>}
+            </button>
+            <span>Drag to rotate</span>
+          </div>}
+        </div>
       </div>
-      <div className={`stage ${state}`}>
-        <canvas ref={canvas} aria-label="3D model of Foysal’s concept motorcycle" />
-      </div>
-      {state === "live" && <div className="flex flex-wrap justify-center gap-3">
-        <button className="circle" aria-label="Rotate left" title="Rotate left" onClick={() => controls.current?.turn(-1)}><ArrowCounterClockwiseIcon size={20}/></button>
-        <button className="circle" aria-label="Rotate right" title="Rotate right" onClick={() => controls.current?.turn(1)}><ArrowClockwiseIcon size={20}/></button>
-        <button className="circle" aria-label="Wireframe" title="Wireframe" aria-pressed={mesh}
-          onClick={() => { controls.current?.wireframe(!mesh); setMesh(!mesh); }}>
-          {mesh ? <CubeIcon size={20}/> : <CubeTransparentIcon size={20}/>}
-        </button>
-        <button className="circle" aria-label="Zoom in" title={large ? "Zoom out" : "Zoom in"} aria-pressed={large}
-          onClick={() => { controls.current?.zoom(!large); setLarge(!large); }}>
-          {large ? <ArrowsInSimpleIcon size={19}/> : <ArrowsOutSimpleIcon size={19}/>}
-        </button>
-      </div>}
-      {state === "fallback" && <p className="muted text-sm text-center">Enable WebGL to rotate the bike in 3D.</p>}
-    </div>
+    </article>
   );
 }

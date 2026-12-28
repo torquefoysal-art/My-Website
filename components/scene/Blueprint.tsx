@@ -110,7 +110,7 @@ function Drawing({ index }: { index: number }) {
   return (
     <points ref={points} frustumCulled={false}>
       <bufferGeometry><primitive object={positions} attach="attributes-position" /></bufferGeometry>
-      <pointsMaterial color="#ff581f" size={.018} opacity={.61} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false}/>
+      <pointsMaterial color="#1546f8" size={.037} opacity={.76} transparent blending={THREE.NormalBlending} depthWrite={false} toneMapped={false}/>
     </points>
   );
 }

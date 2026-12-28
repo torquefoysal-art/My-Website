@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRightIcon, ListIcon, XIcon } from "@phosphor-icons/react";
 import { Mark } from "./Mark";
 
-const links = ["Home", "Services", "Planner", "About"];
+const links = ["Home", "Work", "Services", "About"];
 
 export function Nav() {
   const [open, setOpen] = useState(false);

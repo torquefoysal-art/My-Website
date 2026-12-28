@@ -1,0 +1,210 @@
+.device {
+  --height: var(--device-height, 530px);
+  --edge: calc(var(--height) * .079);
+  --rim: calc(var(--height) * .014);
+  box-sizing: border-box;
+  width: calc(var(--height) * .498);
+  height: var(--height);
+  position: relative;
+  flex: none;
+  margin-inline: auto;
+  padding: var(--rim);
+  border-radius: var(--edge);
+  background: linear-gradient(130deg, #303132, #858583 10%, #191919 30%, #666 80%, #262627);
+  box-shadow: inset 0 0 0 1px #181818, inset 0 0 0 2px #ffffff38;
+  color-scheme: light;
+  color: #181815;
+  font: 450 14px/1.15 "Geist Variable", Arial, sans-serif;
+  letter-spacing: -.02em;
+  text-align: left;
+  text-transform: none;
+}
+.device::before,
+.device::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 8%;
+  background: linear-gradient(#252525, #666, #1b1b1b);
+  border-radius: 1px;
+}
+.device::before { left: -1.5px; top: 25%; box-shadow: 0 calc(var(--height) * .1) #373737; }
+.device::after { right: -1.5px; top: 31%; height: 12%; }
+.screen {
+  container-type: inline-size;
+  height: 100%;
+  overflow: hidden;
+  background: #f6f5f1;
+  border-radius: calc(var(--edge) - var(--rim));
+  box-shadow: 0 0 0 calc(var(--rim) * .7) #0a0a0b;
+  display: flex;
+  flex-direction: column;
+}
+.screen::after {
+  content: "";
+  width: 34cqw;
+  height: 1.3cqw;
+  margin: 6cqw auto 2.5cqw;
+  border-radius: 1cqw;
+  background: #161614;
+}
+.screen button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color .18s, color .18s, scale .18s;
+}
+.screen button:focus-visible { outline: 2px solid #ce500c; outline-offset: 1px; }
+.screen button:active { scale: .94; }
+.status, .status span, .top, .controls, .info > div, .total, .items li, .items li > div > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.status {
+  padding: 3cqw 7cqw 2cqw;
+  position: relative;
+  height: 13cqw;
+  font-size: 4.3cqw;
+  font-weight: 650;
+}
+.status > span:first-child { margin-left: 4cqw; }
+.status > span:last-child { gap: .9cqw; font-size: 4.8cqw; }
+.status svg:last-child { font-size: 6.4cqw; }
+.camera {
+  position: absolute;
+  inset-inline: 34%;
+  height: 8.5cqw;
+  border-radius: 5cqw;
+  background: #090909;
+}
+.camera::after {
+  content: "";
+  position: absolute;
+  right: 2.3cqw;
+  width: 3.8cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#2d3d56 5%, #12141d 45%, #060608 58%, #202024);
+}
+.shop, .bag {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-inline: 7cqw;
+}
+.top {
+  height: 18cqw;
+  font-size: 6.5cqw;
+  font-weight: 600;
+  letter-spacing: -.044em;
+}
+.top button, .controls button {
+  width: 14cqw;
+  height: 14cqw;
+  border-radius: 50%;
+  font-size: 8.6cqw;
+}
+.open { margin-right: -3cqw; position: relative; }
+.open span {
+  position: absolute;
+  inset: 0 0 auto auto;
+  border-radius: 5cqw;
+  min-width: 6cqw;
+  padding: .8cqw;
+  background: #171715;
+  font-size: 3.9cqw;
+  font-weight: 600;
+  color: white;
+}
+.products {
+  flex: 1;
+  min-height: 0;
+  margin-inline: -7cqw;
+  position: relative;
+  user-select: none;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  mask-image: linear-gradient(transparent, black 8%, black 92%, transparent);
+}
+.products:active { cursor: grabbing; }
+.products img {
+  pointer-events: none;
+  object-fit: cover;
+  transition: opacity .28s, transform .5s cubic-bezier(.21,.74,.24,1);
+}
+.products img[aria-hidden="true"] { opacity: 0; transform: scale(.92); }
+.controls { height: 15cqw; }
+.controls button:first-child, .controls button:last-child {
+  border: 1px solid #1c1c161f;
+  font-size: 7cqw;
+}
+.controls button:first-child { margin-right: auto; }
+.controls button:last-child { margin-left: auto; }
+.controls .dot { width: 10.5cqw; }
+.dot::before {
+  content: "";
+  border-radius: 50%;
+  width: 2.5cqw;
+  height: 2.5cqw;
+  background: #c1c0ba;
+  transition: background-color .18s, scale .18s;
+}
+.dot[aria-pressed="true"]::before { background: #181815; scale: 1.27; }
+.info { padding: 6.8cqw 0 8cqw; }
+.info > div:first-child { font-size: 11.4cqw; font-weight: 560; letter-spacing: -.056em; }
+.info > div:first-child span + span { font-size: 7.2cqw; font-weight: 500; letter-spacing: -.042em; }
+.info > div:last-child {
+  margin-top: 2cqw;
+  color: #64645f;
+  gap: 2.6cqw;
+  justify-content: start;
+  font-size: 4.8cqw;
+}
+.info i { width: 4.3cqw; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px #3332; }
+.black { background: #2b2b28; }
+.white { background: #f4e7cc; }
+.gold { background: linear-gradient(60deg, #996420, #fde4a5, #955d13); }
+.screen .action {
+  width: 100%;
+  height: 17cqw;
+  padding-inline: 7.5cqw;
+  border-radius: 10cqw;
+  font-size: 5.4cqw;
+  font-weight: 500;
+  justify-content: space-between;
+  color: white;
+  background: #181815;
+}
+.action svg { font-size: 7.3cqw; }
+.bag .top { justify-content: start; gap: 3cqw; }
+.bag .top button { margin-left: -3cqw; }
+.items { flex: 1; overflow-y: auto; margin: 3cqw 0 0; padding: 0; }
+.items li { border-top: 1px solid #1717151f; padding: 6.5cqw 0; gap: 4cqw; }
+.items li img { width: 26cqw; height: auto; }
+.items li > div { flex: 1; font-size: 5.9cqw; font-weight: 550; letter-spacing: -.035em; }
+.items li span { font-size: 5.2cqw; font-weight: 470; }
+.quantity {
+  width: max-content;
+  margin-top: 3cqw;
+  gap: 2cqw;
+  border: 1px solid #17171530;
+  border-radius: 8cqw;
+  font-size: 5cqw;
+}
+.quantity button { width: 12cqw; height: 12cqw; border-radius: 50%; font-size: 6.5cqw; }
+.total { border-top: 1px solid #1717151f; padding-block: 7cqw; font-size: 6.4cqw; font-weight: 550; }
+.message { flex: 1; display: grid; place-content: center; justify-items: center; gap: 3cqw; font-size: 7cqw; font-weight: 540; letter-spacing: -.045em; }
+.message span { font-size: 5cqw; color: #65635e; font-weight: 400; letter-spacing: -.02em; }
+.message svg { font-size: 18cqw; margin-bottom: 3cqw; }
+@media (hover: hover) {
+  .screen button:hover { background: #1717150c; }
+  .screen .action:hover { background: #41403b; }
+  .screen .dot:hover { background: transparent; }
+  .dot:hover::before { background: #55554f; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen button, .dot::before, .products img { transition: none; }
+}

@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { profile } from "@/lib/content";
-import "@fontsource-variable/manrope";
-import "@fontsource/orbitron/latin-900.css";
+import "@fontsource-variable/geist";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "./tailwind.css";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ??
@@ -9,7 +10,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ??
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : "http://localhost:3000");
 
-const title = "Foysal Islam — Web Development, Mobile Apps & SEO";
+const title = "Foysal Studio — Web Development, Mobile Apps & SEO by Foysal Islam";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -20,14 +21,14 @@ export const metadata: Metadata = {
     title,
     description: profile.description,
     type: "website",
-    images: [{ url: "/images/eclipse.webp", width: 1817, height: 866, alt: "A black superbike under an orange eclipse" }],
+    images: [{ url: "/images/studio.jpg", width: 1200, height: 630, alt: "Foysal Studio — Websites that drive growth." }],
   },
   twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080809",
-  colorScheme: "dark",
+  themeColor: "#fafbff",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

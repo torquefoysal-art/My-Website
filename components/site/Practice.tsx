@@ -12,8 +12,8 @@ export function Practice() {
   return (
     <section className="wrap section split" id="services" aria-labelledby="services-title">
       <div>
-        <p className="eyebrow">What I do</p>
-        <h2 id="services-title" className="section-title">Services</h2>
+        <p className="eyebrow"><span className="sun" aria-hidden="true"/>What I do</p>
+        <h2 id="services-title" className="section-title">Services<em>.</em></h2>
         <a href="#contact" className="inline-link">Start a project <ArrowUpRightIcon size={18} weight="bold" /></a>
         <ServiceGraphic index={active ?? 0} />
       </div>
