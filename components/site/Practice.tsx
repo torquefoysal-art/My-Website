@@ -1,45 +1,54 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRightIcon, PlusIcon, CodeIcon, DeviceMobileIcon, MagnifyingGlassIcon, StackIcon, WrenchIcon, PenNibIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { services } from "@/lib/content";
 import { ServiceGraphic } from "@/components/scene/ServiceGraphic";
+import s from "./Practice.module.css";
 
-const icons = [CodeIcon, DeviceMobileIcon, MagnifyingGlassIcon, StackIcon, WrenchIcon, PenNibIcon];
+const examples = [
+  ["Try the bike store", "#bike-store"],
+  ["Try the mobile shop", "#lighting"],
+  ["Discuss a search audit", "#contact"],
+  ["Explore the restaurant CRM", "#restaurant-crm"],
+  ["Ask about support", "#contact"],
+  ["Explore design concepts", "#designs"],
+];
 
 export function Practice() {
-  const [active, setActive] = useState<number | null>(0);
+  const [selection,setSelection] = useState(0);
+  const [open,setOpen] = useState(true);
   return (
-    <section className="wrap section split" id="services" aria-labelledby="services-title">
-      <div>
-        <p className="eyebrow">Capabilities</p>
-        <h2 id="services-title" className="section-title">Services<em>.</em></h2>
-        <a href="#contact" className="inline-link">Discuss your needs <ArrowUpRightIcon size={18} weight="bold" /></a>
-        <ServiceGraphic index={active ?? 0} />
-      </div>
-      <div className="service-list">
-        {services.map((item, index) => {
-          const Icon = icons[index];
-          const expanded = active === index;
-          return <div className="service" key={item.title}>
-            <h3>
-              <button aria-expanded={expanded} aria-controls={`service-${index}`}
-                onClick={() => setActive(expanded ? null : index)}>
-                <Icon size={27} className="service-icon" />
-                {item.title}
-                <PlusIcon size={24} className="expand" />
-              </button>
-            </h3>
-            <div id={`service-${index}`} aria-hidden={!expanded} className="service-panel">
-              <div>
-                <p>{item.body}</p>
-                <ul className="flex flex-wrap gap-x-5 gap-y-1">
-                  {item.deliverables.map(text => <li key={text}>{text}</li>)}
-                </ul>
+    <section className={s.practice} id="services" aria-labelledby="services-title">
+      <div className={`wrap ${s.layout}`}>
+        <div className={s.feature}>
+          <h2 className={s.title} id="services-title">Studio <em>services.</em></h2>
+          <ServiceGraphic index={selection} />
+        </div>
+        <div className={s.index}>
+          {services.map((service, i) => {
+            const expanded = open && selection === i;
+            const [link,href] = examples[i];
+            return <div className={s.row} key={service.title}>
+              <h3>
+                <button type="button" aria-expanded={expanded} aria-controls={`service-${i}`}
+                  onClick={() => { setSelection(i); setOpen(!expanded); }}>
+                  <span aria-hidden="true">0{i+1}</span>
+                  {service.title}
+                  <PlusIcon weight="light" aria-hidden="true" />
+                </button>
+              </h3>
+              <div id={`service-${i}`} className={s.panel} aria-hidden={!expanded} inert={!expanded}>
+                <div>
+                  <p>{service.body}</p>
+                  <ul>{service.deliverables.map(text => <li key={text}>{text}</li>)}</ul>
+                  <a href={href}>{link} <ArrowUpRightIcon size={17} /></a>
+                </div>
               </div>
-            </div>
-          </div>;
-        })}
+            </div>;
+          })}
+        </div>
+        <a href="#contact" className={s.contact}>Talk to Foysal <ArrowUpRightIcon size={18}/></a>
       </div>
     </section>
   );

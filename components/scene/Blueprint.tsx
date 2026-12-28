@@ -1,129 +1,191 @@
-"use client";
-
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-const count = 4800;
-type Point = [number, number];
-function sketch(index: number) {
-  const path = new THREE.CurvePath<THREE.Vector3>();
-  function stroke(...points: Point[]) {
-    for (let i = 1; i < points.length; i++) {
-      path.add(new THREE.LineCurve3(new THREE.Vector3(...points[i - 1], 0), new THREE.Vector3(...points[i], 0)));
-    }
-  }
-  function rect(x: number, y: number, w: number, h: number) {
-    stroke([x,y], [x+w,y], [x+w,y+h], [x,y+h], [x,y]);
-  }
-  function circle(x: number, y: number, r: number) {
-    stroke(...Array.from({ length: 89 }, (_, i): Point => [
-      x + Math.cos(Math.PI * i / 44) * r, y + Math.sin(Math.PI * i / 44) * r,
-    ]));
-  }
-  switch (index) {
-    case 1:
-      rect(-.62, -1.14, 1.24, 2.28);
-      stroke([-.2,.98], [.2,.98]);
-      stroke([-.16,-.98], [.16,-.98]);
-      rect(-.44, -.15, .88, .82);
-      stroke([-.44, -.4], [.44,-.4]);
-      stroke([-.44, -.6], [.12,-.6]);
-      break;
-    case 2:
-      circle(-.25, .22, .82);
-      circle(-.25, .22, .74);
-      stroke([.25, -.44], [.94,-1.13], [1.1,-.97], [.41,-.28]);
-      stroke([-.72, .04], [-.42, .34], [-.21, .14], [.16,.51]);
-      stroke([-.1,.51], [.16,.51], [.16,.25]);
-      break;
-    case 3:
-      rect(-1.29, -.88, 2.58, 1.76);
-      stroke([-.58,-.88], [-.58,.88]);
-      for (let i = 0; i < 3; i++) {
-        stroke([-1.11,.52-.28*i], [-.8,.52-.28*i]);
-        rect(-.31 + i * .49, -.59, .28, .42 + .35*i);
-      }
-      break;
-    case 4:
-      circle(0, 0, .45);
-      const edge: Point[] = [];
-      for (let i = 0; i < 10; i++) {
-        for (const [angle,r] of [[0,.9],[.1,.9],[.16,1.14],[.46,1.14],[.52,.9]]) {
-          const a = i * Math.PI / 5 + angle;
-          edge.push([Math.cos(a)*r, Math.sin(a)*r]);
-        }
-      }
-      stroke(...edge, edge[0]);
-      break;
-    case 5:
-      stroke([-.9,-1.1],[-.6,.35],[.57,.92],[1.06,.38],[.4,-.74],[-.9,-1.1],[-.06,-.18]);
-      circle(.04,-.1,.13);
-      stroke([.44,1.06],[1.2,.26]);
-      break;
-    default:
-      rect(-1.35, -.85, 2.7, 1.7);
-      stroke([-1.35,.56], [1.35,.56]);
-      for (let n = 0; n < 3; n++) circle(-1.17 + n * .14,.70,.025);
-      stroke([-.42, .16], [-.75,-.14], [-.42,-.44]);
-      stroke([.42, .16], [.75,-.14], [.42,-.44]);
-      stroke([.15,.26], [-.15,-.54]);
-  }
-  const vertices = new Float32Array(count * 3);
-  // Keep each point on the same depth layer as the outline changes.
-  for (let i = 0; i < count; i++) {
-    const point = path.getPoint((i % 600) / 600);
-    point.z = (Math.floor(i / 600) - 3.5) * .038;
-    point.toArray(vertices, i * 3);
-  }
-  return vertices;
-}
+// Two, three and five-fold harmonics shape one continuous, twisting glass tube.
+// Blending the coefficients keeps its seam closed even on rapid selections.
+const forms = [
+  [0.08, 0.84, 0.00, 0.45, -0.1],
+  [0.88, 0.00, 0.00, 0.18, 0.35],
+  [0.00, 0.00, 0.00, 0.78, 0.03],
+  [0.08, 0.00, 0.76, 0.36, -0.28],
+  [0.56, 0.40, 0.00, 0.86, -0.55],
+  [0.00, 0.32, 0.38, 0.02, 0.21],
+];
 
-function Drawing({ index }: { index: number }) {
-  const targets = useMemo(() => sketch(index), [index]);
-  const points = useRef<THREE.Points>(null);
-  const invalidate = useThree(state => state.invalidate);
-  const motion = useRef(true);
-  const positions = useMemo(() => new THREE.BufferAttribute(new Float32Array(count * 3), 3), []);
-  const time = useRef(0);
-  useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    function update() {
-      motion.current = !media.matches;
-      invalidate();
-    }
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, [invalidate, targets]);
+const vertexShader = /* glsl */ `
+  uniform vec4 form;
+  varying vec3 eye, normalV, tangentV;
+  varying vec2 tex;
+  const float TAU=6.2831853;
 
-  useFrame(({pointer}, dt) => {
-    const model = points.current!;
-    const positions = model.geometry.getAttribute("position");
-    const animate = motion.current;
-    const factor = animate ? 1 - Math.exp(-9 * dt) : 1;
-    for (let i = 0; i < targets.length; i++) {
-      positions.array[i] += (targets[i] - positions.array[i]) * factor;
+  vec3 surface(vec2 v) {
+    float a = v.x * TAU;
+    float b = v.y * TAU;
+    vec3 f = a * vec3(2., 3., 5.);
+    float swell = dot(sin(f), form.xyz);
+    float wave = dot(cos(f), form.xyz);
+    float turn = a * 1.5 + 0.66 * wave;
+    float wide = (0.54 + 0.13 * swell) * cos(b);
+    float slim = (0.12 + 0.40 * form.w) * sin(b);
+    float r = 0.99 - 0.23 * swell + wide * cos(turn) - slim * sin(turn);
+    float z = 0.50 * wave + wide * sin(turn) + slim * cos(turn);
+    return vec3(r * cos(a), r * sin(a), z);
+  }
+  void main() {
+    vec3 p = surface(uv);
+    vec3 t = surface(uv + vec2(.00025,0.)) - p;
+    vec3 b = surface(uv + vec2(0.,.00025)) - p;
+    vec4 mv = modelViewMatrix * vec4(p, 1.);
+    eye = -mv.xyz;
+    normalV = normalMatrix * normalize(cross(t,b));
+    tangentV = normalMatrix * normalize(b);
+    tex = uv;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  varying vec3 eye, normalV, tangentV;
+  varying vec2 tex;
+  float band(float d, float w){ return 1. - smoothstep(0., w, abs(d)); }
+  void main() {
+    vec3 V = normalize(eye);
+    vec3 N = normalize(normalV);
+    vec3 T = normalize(tangentV);
+    // Polished longitudinal grooves catch broad light and fine glints separately.
+    float u = tex.y * 62.;
+    float detail = 1. - smoothstep(.22, .8, fwidth(u));
+    float ridge = sin(u * 6.2831853);
+    vec3 H = normalize(N + .19 * T * ridge * detail);
+    vec3 R = reflect(-V,H);
+    vec3 S = reflect(-V,N);
+    float edge = pow(1. - abs(dot(N,V)), 3.);
+    float glint = band(R.y - .29*R.x - .48, .21)
+                + band(R.y + .7, .085) * .74
+                + band(R.x - .12, .055) * .38;
+    float halo = band(S.y - .29*S.x - .52, .66);
+    float key = .5 + .5 * dot(N, vec3(-.6,.8,.0));
+    float groove = .5 + .5 * cos(u * 6.2831853);
+    float depth = clamp(1.79 - eye.z * .155, .32, 1.);
+    vec3 col = vec3(.008,.042,.19)
+             + vec3(.005,.14,.72) * (halo + key*.48)
+             + vec3(.00,.19,.58) * pow(.5+.5*S.x, 3.);
+    col *= .38 + .62 * key;
+    col *= 1. - detail * .66 * groove;
+    col += vec3(.22,.50,1.) * detail * pow(1.-groove, 5.) * (.24 + .6*halo);
+    col += mix(vec3(.06,.28,1.), vec3(.98,1.,1.), pow(glint*.58,2.)) * glint;
+    col += vec3(.78,.94,1.) * pow(glint * .91, 6.);
+    col = mix(col, vec3(.65,.88,1.), edge*.91);
+    gl_FragColor = vec4(col * depth, 1.);
+  }
+`;
+
+export function createSculpture(canvas: HTMLCanvasElement, index: number) {
+  const context = canvas.getContext("webgl2", { alpha:true, antialias:true });
+  if (!context) return null;
+  const renderer = new THREE.WebGLRenderer({canvas, context, alpha:true, antialias:true});
+  renderer.setPixelRatio(Math.min(1.8, window.devicePixelRatio));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 25);
+  const form = new THREE.Vector4().fromArray(forms[index]);
+  const geometry = new THREE.PlaneGeometry(1,1,240,84);
+  const material = new THREE.ShaderMaterial({vertexShader, fragmentShader, uniforms:{form:{value:form}}, side:THREE.DoubleSide});
+  const sculpture = new THREE.Mesh(geometry,material);
+  sculpture.frustumCulled = false;
+  scene.add(sculpture);
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const target = form.clone();
+  const cursor = new THREE.Vector2();
+  const pointer = cursor.clone();
+  let phase = forms[index][4];
+  let angle = phase;
+  let frame = 0;
+  let last = 0;
+  let time = 0;
+  let visible = false;
+  let scroll = 0;
+
+  function tilt() {
+    if (motion.matches) {
+      scroll = 0;
+    } else if (visible) {
+      const box = canvas.getBoundingClientRect();
+      scroll = (box.top + box.height / 2) / innerHeight - .5;
     }
-    positions.needsUpdate = true;
-    time.current += dt;
-    const t = time.current;
-    model.rotation.y = -.34 + (animate ? .29 * Math.sin(t * .58) + pointer.x * .36 : 0);
-    model.rotation.x = .16 + (animate ? .06 * Math.cos(t * .75) - pointer.y * .24 : 0);
-    if (animate) invalidate();
+  }
+
+  function schedule() {
+    if (visible && !frame) frame = requestAnimationFrame(render);
+  }
+
+  function render(now:number) {
+    frame = 0;
+    const still = motion.matches;
+    const dt = Math.min((now-last)/1000, .08);
+    last = now;
+    time = still ? 0 : time + dt;
+    const progress = still ? 1 : 1 - Math.exp(-dt * 6);
+    form.lerp(target, progress);
+    pointer.lerp(cursor, progress);
+    angle += (phase - angle) * progress;
+    sculpture.rotation.set(
+      -.3 + .16 * Math.sin(time*.53) + .45*scroll + (still ? 0 : pointer.y*.28),
+      angle + .35 + .18 * Math.cos(time*.29) + (still ? 0 : pointer.x*.35),
+      -.18 + .17*time + angle*.86 - .62*scroll,
+    );
+    renderer.render(scene,camera);
+    if (!canvas.dataset.ready) canvas.dataset.ready = "true";
+    if (!still) schedule();
+  }
+
+  function resize() {
+    const {clientWidth:w, clientHeight:h} = canvas;
+    if (!w || !h) return;
+    renderer.setSize(w,h,false);
+    camera.aspect = w/h;
+    camera.position.z = 6.88 / Math.min(1,camera.aspect);
+    camera.updateProjectionMatrix();
+    tilt();
+    schedule();
+  }
+
+  function move(event: PointerEvent) {
+    const box = canvas.getBoundingClientRect();
+    cursor.set(2*(event.clientX-box.left)/box.width-1,2*(event.clientY-box.top)/box.height-1);
+  }
+  const reset = () => cursor.set(0,0);
+  const size = new ResizeObserver(resize);
+  const visibility = new IntersectionObserver(([entry])=>{
+    visible = entry.isIntersecting;
+    tilt();
+    if (visible) schedule();
   });
-  return (
-    <points ref={points} frustumCulled={false}>
-      <bufferGeometry><primitive object={positions} attach="attributes-position" /></bufferGeometry>
-      <pointsMaterial color="#639aff" size={.037} opacity={.76} transparent blending={THREE.NormalBlending} depthWrite={false} toneMapped={false}/>
-    </points>
-  );
-}
-
-export default function Blueprint({ index }: { index: number }) {
-  return <Canvas camera={{ position: [0, 0, 5], fov: 31 }} dpr={[1,1.5]}
-    gl={{ antialias: false, powerPreference: "low-power" }}
-    frameloop="demand" fallback={<span />}>
-    <Drawing index={index}/>
-  </Canvas>;
+  size.observe(canvas);
+  visibility.observe(canvas);
+  resize();
+  canvas.addEventListener("pointermove",move);
+  canvas.addEventListener("pointerleave",reset);
+  window.addEventListener("scroll",tilt,{ passive:true });
+  motion.addEventListener("change",tilt);
+  motion.addEventListener("change",schedule);
+  return {
+    select(i:number) {
+      target.fromArray(forms[i]);
+      phase = forms[i][4];
+      schedule();
+    },
+    dispose() {
+      cancelAnimationFrame(frame);
+      visibility.disconnect();
+      size.disconnect();
+      canvas.removeEventListener("pointermove",move);
+      canvas.removeEventListener("pointerleave",reset);
+      window.removeEventListener("scroll",tilt);
+      motion.removeEventListener("change",tilt);
+      motion.removeEventListener("change",schedule);
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+      delete canvas.dataset.ready;
+    },
+  };
 }

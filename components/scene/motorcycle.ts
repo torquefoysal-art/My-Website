@@ -8,7 +8,7 @@ const tau = Math.PI * 2;
 const vector = (point: Point) => new THREE.Vector3(...point);
 
 /** X runs from nose to tail, Y starts at the road. Each wheel rotates about local Z. */
-export function createMotorcycle() {
+export function createMotorcycle(night = false) {
   const motorcycle = new THREE.Group();
   motorcycle.name = "Electric supersport";
   const frame = new Map<Finish, THREE.BufferGeometry[]>();
@@ -26,13 +26,13 @@ export function createMotorcycle() {
   const steel = paint(0xb4b5b8, 0.93, 0.2);
   const carbon = paint(0x141519, 0.55, 0.425);
   const graphite = paint(0x26282b, 0.76, 0.32);
-  const copper = paint(0xc17a36, 0.85, 0.27);
-  const rubber = paint(0x0c0c0e, 0.04, 0.64);
+  const copper = paint(night ? 0x516b89 : 0xc17a36, 0.85, 0.27);
+  const rubber = paint(0x0c0c0e, 0.04, night ? .81 : .64);
   const tread = paint(0x030303, 0.02, 0.97);
   const glass = paint(0x090d11, 0.57, 0.095);
-  const signal = light(0xe5ae4c);
-  const brass = paint(0xe5ae4c, 0.74, 0.24);
-  brass.emissive.setHex(0x311d04);
+  const signal = light(night ? 0x6cbaff : 0xe5ae4c);
+  const brass = paint(night ? 0xbbd7f4 : 0xe5ae4c, 0.74, 0.24);
+  brass.emissive.setHex(night ? 0x152e49 : 0x311d04);
   const stop = light(0xff200a);
   const headlight = light(0xf0f9ff);
 

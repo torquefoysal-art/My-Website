@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownIcon, ArrowDownRightIcon, PauseIcon, PlayIcon, ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
+import { ArrowDownIcon, ArrowDownRightIcon, ArrowUpRightIcon, PauseIcon, PlayIcon, ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import type { createRide } from "@/components/scene/circuit";
 
 function ease(value: number, low = 0, high = 1) {
   const t = Math.max(0, Math.min(1, (value-low)/(high-low)));
   return t*t*(3-2*t);
 }
+
+const covers = [
+  ["venn", "Atelier Venn"], ["volt", "Volt"], ["waypeak", "Waypeak"], ["form", "Form Week"],
+];
+const chapters = [["Studio", 0], ["The ride", .322], ["Selected work", .87]] as const;
 
 // A single scroll position controls both the 3D camera and the DOM choreography.
 // Playing the sequence moves the page itself. Any normal scroll input takes it back.
@@ -24,12 +29,14 @@ export function Hero() {
     const stage = canvas.current!;
     const lead = node.querySelector<HTMLElement>(".hero-copy")!;
     const finish = node.querySelector<HTMLElement>(".work-portal")!;
+    const previews = node.querySelector<HTMLElement>(".flythrough")!;
     const planes = node.querySelectorAll<HTMLElement>(".flyer");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let rider: ReturnType<typeof createRide>;
     let visible = false, dead = false, frame = 0, last = 0, start = 0, t = 0;
     let tx = 0, ty = 0, x = 0, y = 0, from = 0, playback = 0, phase = 0;
-    let duration = 0, previous = -1;
+    let duration = 0, previous = -1, booted = false;
+    const mounted = performance.now();
     function request() {
       if (!frame && visible && !document.hidden && !dead) frame = requestAnimationFrame(draw);
     }
@@ -52,6 +59,7 @@ export function Hero() {
       const end = ease(p,.725,.785);
       const more = ease(p,.744,.787);
       screen.style.setProperty("--ride",String(p));
+      screen.style.setProperty("--approach",String(ease(p,.025,.385)));
       screen.style.setProperty("--open",String(open));
       screen.style.setProperty("--enter",String(1-leaving));
       screen.style.setProperty("--clear",String(ease(p,.56,.73)));
@@ -59,6 +67,7 @@ export function Hero() {
       screen.style.setProperty("--more",String(more));
       lead.inert = leaving > .86;
       finish.inert = more < .7;
+      previews.inert = more < .7;
       const next = p<.23 ? 0 : p<.66 ? 1 : 2;
       if (phase !== next) { phase = next; setScene(next); }
       planes.forEach((panel,i) => {
@@ -78,7 +87,7 @@ export function Hero() {
       let p = Math.max(0,Math.min(1,-rect.top/length));
       if (playback && !reduced) {
         const elapsed = (now-playback)/duration;
-        p = from + (1-from)*ease(elapsed);
+        p = from + (.895-from)*ease(elapsed);
         window.scrollTo({ top:window.scrollY+rect.top+length*p, behavior:"instant" });
         if (elapsed >= 1) stop();
       }
@@ -91,7 +100,9 @@ export function Hero() {
         t += delta;
         x += (tx-x)*delta*4;
         y += (ty-y)*delta*4;
-        const intro = reduced ? 1 : 1-Math.pow(1-Math.min(1,(now-start)/1550+p*12),4);
+        // If the poster is already visible on a slow connection, match it
+        // instead of jumping backwards to the beginning of the ride.
+        const intro = reduced || start-mounted>1200 ? 1 : 1-Math.pow(1-Math.min(1,(now-start)/1850+p*10),3);
         rider.render(reduced ? 0 : t, p, intro, reduced ? 0 : x, reduced ? 0 : y);
       }
       const settling = Math.abs(tx-x)+Math.abs(ty-y)>.009;
@@ -102,7 +113,7 @@ export function Hero() {
       const box = node.getBoundingClientRect();
       from = Math.max(0,-box.top/Math.max(1,box.height-screen.offsetHeight));
       if (from>=.66) from = 0;
-      duration = Math.max(1200, (1-from)*6200);
+      duration = Math.max(1600,(.895-from)*8600);
       playback = performance.now();
       setPlaying(true);
       request();
@@ -115,13 +126,15 @@ export function Hero() {
     }
     const observer = new IntersectionObserver(([entry])=>{
       visible = entry.isIntersecting;
-      if (visible) request();
-      else stop();
+      if (!visible) return stop();
+      request();
+      if (booted) return;
+      booted = true;
+      import("@/components/scene/circuit").then(({createRide})=>{
+        if (!dead) { rider = createRide(stage); request(); }
+      }).catch(error => {console.warn("3D preview unavailable",error); fallback();});
     });
     observer.observe(node);
-    import("@/components/scene/circuit").then(({createRide})=>{
-      if (!dead) { rider = createRide(stage); request(); }
-    }).catch(error => {console.warn("3D preview unavailable", error); fallback();});
     const inputs = ["wheel","touchstart","keydown","pointerdown"];
     function interrupt(event:Event) {
       if (event.type !== "wheel" && event.target instanceof Element && event.target.closest(".ride-toggle")
@@ -150,24 +163,43 @@ export function Hero() {
     };
   }, []);
 
+  function seek(progress:number) {
+    const node = root.current!;
+    const distance = node.offsetHeight - (node.firstElementChild as HTMLElement).offsetHeight;
+    window.scrollTo({ top:window.scrollY + node.getBoundingClientRect().top + distance * progress, behavior:"smooth" });
+  }
+
   return (
     <section id="home" className="ride" aria-labelledby="name" ref={root}>
       <div className="film">
+        <link rel="preload" href="/images/eclipse.webp" as="image" fetchPriority="high"/>
         <div className="horizon" aria-hidden="true"/>
         <div className="bike-poster" aria-hidden="true"/>
         <canvas ref={canvas} aria-hidden="true"/>
         <div className="shading" aria-hidden="true"/>
         <div className="wrap hero-layout">
           <div className="hero-copy">
-            <p className="eyebrow">Independent digital studio</p>
-            <h1 id="name">Websites<span>.</span><br/>Apps<span>.</span> <em>Brands.</em></h1>
-            <p className="lede">I’m Foysal Islam. I build websites and mobile apps, design brands and help businesses get found in search.</p>
+            <p className="eyebrow">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <path d="M12 0C13.5 10 14 10.5 24 12C14 13.5 13.5 14 12 24C10.5 14 10 13.5 0 12C10 10.5 10.5 10 12 0Z"/>
+              </svg>
+              Independent web studio
+            </p>
+            <h1 id="name"><span>Digital</span> <em>in motion.</em></h1>
+            <p className="lede">Websites, mobile apps and SEO for growing businesses. Designed and built by Foysal Islam.</p>
             <a href="#work" className="action primary">Explore work <ArrowDownRightIcon weight="bold" size={19}/></a>
           </div>
         </div>
-        <div className="flythrough" aria-hidden="true">
-          {["venn","volt","waypeak","form","forna","orlo"].map(key=>
-            <div key={key} className="flyer" style={{backgroundImage:'url(/samples/flight-'+key+'.webp)'}}/>
+        <div className="flythrough" inert>
+          {covers.map(([id,name])=>
+            <button key={id} type="button" className="flyer" aria-haspopup="dialog" aria-label={"Preview "+name}
+              onClick={()=>window.dispatchEvent(new CustomEvent("open-concept",{detail:id}))}
+              style={{ backgroundImage:"url(/samples/flight-"+id+".webp)" }}>
+              <span className="preview">{name}<ArrowUpRightIcon size={20}/></span>
+            </button>
+          )}
+          {["forna","orlo"].map(key=>
+            <div key={key} aria-hidden="true" className="flyer" style={{backgroundImage:'url(/samples/flight-'+key+'.webp)'}}/>
           )}
         </div>
         <div className="work-portal" inert>
@@ -181,7 +213,12 @@ export function Hero() {
             {playing ? "Pause intro" : scene === 2 ? "Replay intro" : "Play intro"}
           </button>
           <div className="scroll-hint"><span/>Scroll to explore</div>
-          <div className="chapter" aria-hidden="true">0{scene+1} <i/> 03</div>
+          <div className="chapter" role="group" aria-label="Intro chapters">
+            {chapters.map(([name,position],i)=>
+              <button type="button" key={name} aria-label={"Chapter "+(i+1)+", "+name}
+                aria-current={scene===i ? "step" : undefined} onClick={()=>seek(position)}>0{i+1}</button>
+            )}
+          </div>
         </div>
       </div>
     </section>

@@ -1,11 +1,21 @@
 "use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { ArrowUpRightIcon, CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { ArrowUpRightIcon, CaretDownIcon, CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { Planner, useBrief } from "./Planner";
 import { profile, services } from "@/lib/content";
+import s from "./Contact.module.css";
 
 const subscribe = () => () => {};
+
+const prompts: Record<string, string> = {
+  "Web development": "What should visitors be able to do on your website?",
+  "Mobile apps": "Who will use the app and what’s the first thing they’ll do?",
+  "Search & SEO": "Share your site and the searches you want to appear in.",
+  "Business tools": "Which task would you like to automate or simplify?",
+  "Ongoing support": "What’s running today and where do you need a hand?",
+  "Brand design": "What does your business do and who do you want to reach?",
+};
 
 function DraftPreview({ body }: { body: string }) {
   const [status, setStatus] = useState("");
@@ -20,15 +30,15 @@ function DraftPreview({ body }: { body: string }) {
   }
 
   return (
-    <div className="sm:col-span-2">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="text-sm" role="status">No mail app? Email this draft to {profile.email}.</p>
-        <button type="button" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium hover:underline underline-offset-4" onClick={copyDraft}>
-          <CopyIcon size={16} aria-hidden="true" /> Copy draft
+    <div className={s.preview}>
+      <div>
+        <strong>Your email draft</strong>
+        <button type="button" onClick={copyDraft}>
+          {status === "Draft copied." ? <CheckIcon /> : <CopyIcon />} Copy draft
         </button>
       </div>
-      <p className="text-sm muted" role="status">{status}</p>
-      <pre className="mt-4 select-all whitespace-pre-wrap wrap-anywhere text-sm muted">{body}</pre>
+      <p role="status">{status || `No mail app? Copy this draft into an email to ${profile.email}.`}</p>
+      <pre>{body}</pre>
     </div>
   );
 }
@@ -39,11 +49,23 @@ export function Contact() {
   const [selectedService, setSelectedService] = useState("General inquiry");
   const [copy, setCopy] = useState("");
   const [draft, setDraft] = useState<{ body: string; plan: string } | null>(null);
+  const details = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const field = details.current;
+    if (field) field.setCustomValidity(!plan && field.value && !field.value.trim() ? "Describe your project." : "");
+  }, [plan]);
+
+  useEffect(() => {
+    if (!copy) return;
+    const timer = window.setTimeout(() => setCopy(""), 3500);
+    return () => window.clearTimeout(timer);
+  }, [copy]);
 
   async function copyAddress() {
     try {
       await navigator.clipboard.writeText(profile.email);
-      setCopy("Copied");
+      setCopy("Email copied.");
     } catch {
       setCopy("Select the address to copy it.");
     }
@@ -62,46 +84,48 @@ export function Contact() {
   }
 
   return (
-    <section className="contact" id="contact" aria-labelledby="contact-title">
-      <div className="wrap section split">
-        <div>
-          <p className="eyebrow">Contact</p>
-          <h2 className="section-title" id="contact-title">Let’s <em>talk.</em></h2>
-          <div className="mt-8 flex items-center gap-4">
-            <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>
-            <button className="circle" type="button" onClick={copyAddress} aria-label="Copy email address">
-              {copy === "Copied" ? <CheckIcon size={19}/> : <CopyIcon size={19}/>}
+    <section className={s.contact} id="contact" aria-labelledby="contact-title">
+      <div className={`wrap ${s.layout}`}>
+        <div className={s.invitation}>
+          <p className={s.kicker}>Contact</p>
+          <h2 id="contact-title">Let’s work<br/><em>together.</em></h2>
+          <div className={s.email}>
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            <button type="button" onClick={copyAddress} aria-label="Copy email address" title="Copy email address">
+              {copy === "Email copied." ? <CheckIcon size={19}/> : <CopyIcon size={19}/>}
             </button>
           </div>
-          <p className="muted text-sm mt-2" role="status">{copy}</p>
+          <p className={s.copyState} role="status">{copy}</p>
           <Planner />
         </div>
-        <form className="brief grid gap-6 sm:grid-cols-2" method="post" onSubmit={compose} onChange={() => setDraft(null)}>
+        <form className={s.brief} id="project-brief" method="post" onSubmit={compose} onChange={() => setDraft(null)}>
           <label>Your name
-            <input name="name" autoComplete="name" required maxLength={80} pattern=".*\S.*" placeholder="Name"/>
+            <input name="name" autoComplete="name" required maxLength={80} pattern=".*\S.*" placeholder="Full name"/>
           </label>
           <label>Email address
             <input name="email" autoComplete="email" required maxLength={120} type="email" placeholder="you@company.com"/>
           </label>
-          {plan ? <div className="sm:col-span-2 attached">
-            <div className="flex justify-between gap-4 font-bold">Your project plan
+          {plan ? <div className={s.attached}>
+            <div>
+              <strong><CheckIcon weight="bold"/>Your project plan</strong>
               <button type="button" onClick={() => { setPlan(""); setDraft(null); }}>Remove</button>
             </div>
-            <p className="mt-3 whitespace-pre-line muted text-sm">{plan}</p>
-          </div> : <label className="sm:col-span-2">What do you need?
+            <p>{plan}</p>
+          </div> : <label>What do you need?
             <select name="service" value={selectedService} onChange={event => setSelectedService(event.currentTarget.value)}>
               <option value="General inquiry">Let’s figure it out together</option>
               {services.map(({title}) => <option key={title}>{title}</option>)}
             </select>
+            <CaretDownIcon aria-hidden="true" size={18}/>
           </label>}
-          <label className="sm:col-span-2">Project details{plan && " (optional)"}
-            <textarea name="message" required={!plan} rows={3} maxLength={900}
-              onChange={e => e.currentTarget.setCustomValidity(!e.target.value || e.target.value.trim() ? "" : "Describe your project.")}
-              placeholder="What would you like to build or improve?" />
+          <label>Project details{plan && " (optional)"}
+            <textarea name="message" required={!plan} rows={3} maxLength={900} ref={details}
+              onChange={e => e.currentTarget.setCustomValidity(!plan && !e.target.value.trim() && e.target.value ? "Describe your project." : "")}
+              placeholder={plan ? "Anything else I should know?" : prompts[selectedService] ?? "What would you like to build or improve?"} />
           </label>
-          <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
-            <button type="submit" disabled={!ready} className="action primary">Open email draft <ArrowUpRightIcon size={18} weight="bold" /></button>
-            <span className="muted text-sm">Review and send in your mail app.</span>
+          <div className={s.compose}>
+            <button type="submit" disabled={!ready} className={s.primary}>Open email draft <ArrowUpRightIcon size={18} weight="bold" /></button>
+            <span>Review and send in your mail app.</span>
           </div>
           {draft && draft.plan === plan && <DraftPreview body={draft.body} />}
         </form>

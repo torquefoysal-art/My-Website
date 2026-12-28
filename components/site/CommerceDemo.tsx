@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { LampScene } from "@/components/scene/LampScene";
 import { useRef, useState } from "react";
 import {
   ArrowLeftIcon, ArrowRightIcon, BatteryFullIcon, CellSignalFullIcon, CheckIcon,
@@ -29,8 +30,30 @@ function StatusBar() {
 }
 
 export function CommerceDemo() {
-  const [bag, setBag] = useState(() => lamps.map(() => 0));
   const [index, setIndex] = useState(0);
+  return (
+    <article className="commerce" aria-labelledby="shop-heading" id="lighting">
+      <div className="lodge" aria-hidden="true">
+        <div className="table-lamp"><LampScene index={index} /></div>
+      </div>
+      <div className="project-caption">
+        <div className="index-label"><b>02</b> Mobile commerce</div>
+        <h3 id="shop-heading">Lighting<br/><em>store.</em></h3>
+        <p>See each lamp in the room as you browse. Add one to the bag to try the checkout.</p>
+        <div className="lamp-picks" role="group" aria-label="Preview in the room">
+          {lamps.map(({name},i)=>
+            <button type="button" key={name} onClick={()=>setIndex(i)} aria-pressed={index===i}>{name}</button>)}
+        </div>
+      </div>
+      <div className="phone-studio">
+        <div className="handset"><Shop index={index} setIndex={setIndex}/></div>
+      </div>
+    </article>
+  );
+}
+
+function Shop({index,setIndex}:{index:number;setIndex:(i:number)=>void}) {
+  const [bag, setBag] = useState(() => lamps.map(() => 0));
   const [view, setView] = useState<"shop" | "bag" | "done">("shop");
   const back = useRef<HTMLButtonElement>(null);
   const open = useRef<HTMLButtonElement>(null);
@@ -55,7 +78,7 @@ export function CommerceDemo() {
   }
 
   function step(by: number) {
-    setIndex(current => (current + by + lamps.length) % lamps.length);
+    setIndex((index + by + lamps.length) % lamps.length);
   }
 
   return (

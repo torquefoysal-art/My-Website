@@ -19,22 +19,11 @@ export function Work() {
         <SampleC index={2} key="mallow"/>, <SampleC index={3} key="horizon"/>,
       ]}/>
       <div className="wrap demo-intro">
-        <p className="eyebrow">Product experiences</p>
-        <h2 className="section-title">3D &amp; mobile<em>.</em></h2>
+        <p className="eyebrow">Web &amp; mobile</p>
+        <h2 className="section-title">Interactive <em>showroom.</em></h2>
       </div>
       <Garage />
-      <article className="commerce" aria-labelledby="shop-heading">
-        <div className="wrap project-grid">
-          <div className="project-caption">
-            <div className="index-label"><b>02</b> Mobile commerce</div>
-            <h3 id="shop-heading">Lighting<br/>store<em>.</em></h3>
-            <p>Swipe through the lamps, add a favorite to your bag and adjust the quantity. The demo stops before payment.</p>
-          </div>
-          <div className="phone-studio">
-            <div className="handset"><CommerceDemo /></div>
-          </div>
-        </div>
-      </article>
+      <CommerceDemo />
     </section>
   );
 }

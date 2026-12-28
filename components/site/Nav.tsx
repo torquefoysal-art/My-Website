@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRightIcon, ListIcon, XIcon } from "@phosphor-icons/react";
 import { Mark } from "./Mark";
 
-const links = ["Work", "Services", "Process", "About", "FAQ"];
+const links = [
+  ["Demos", "work"], ["Portfolio", "designs"], ["Services", "services"],
+  ["Process", "process"], ["About", "about"], ["FAQ", "faq"],
+];
 
 export function Nav() {
   const [open, setOpen] = useState(false);
@@ -13,8 +16,8 @@ export function Nav() {
   const header = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const sections = ["Home",...links,"Contact"].map(label => ({
-      label, section: document.getElementById(label.toLowerCase()),
+    const sections = [["Home","home"],...links,["Contact","contact"]].map(([label,id]) => ({
+      label, section: document.getElementById(id),
     }));
     let frame = 0;
     function update(){
@@ -63,8 +66,10 @@ export function Nav() {
       }}>
         <Mark />
         <nav aria-label="Main" id="navigation">
-          {links.map(label => <a href={`#${label.toLowerCase()}`} key={label}
-            aria-current={current === label ? "location" : undefined}>{label}</a>)}
+          {links.map(([label,id],i) => <a href={"#"+id} key={id}
+            aria-current={current === label ? "location" : undefined}>
+            <span aria-hidden="true">0{i+1}</span>{label}<ArrowUpRightIcon aria-hidden="true"/>
+          </a>)}
         </nav>
         <div className="flex items-center justify-end gap-4">
           <a className="talk-link" href="#contact">Start a project <ArrowUpRightIcon weight="bold" size={17}/></a>

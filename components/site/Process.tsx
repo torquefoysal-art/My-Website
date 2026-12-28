@@ -45,7 +45,7 @@ export function Process() {
       <div className="wrap process-inner">
         <div className="process-label">
           <p className="eyebrow">Process</p>
-          <h2 className="section-title" id="steps-title">From sketch<br/>to storefront<em>.</em></h2>
+          <h2 className="section-title" id="steps-title">From sketch<br/><em>to storefront.</em></h2>
         </div>
         <div className="layers" aria-hidden="true">
           <div className="assembly">

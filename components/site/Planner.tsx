@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
-import { ArrowDownRightIcon, CheckIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowDownRightIcon, ArrowUpRightIcon, CheckIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
+import s from "./Contact.module.css";
 
 const goals = [
   {
@@ -28,6 +29,11 @@ const goals = [
     id: "tools", label: "Save staff time", service: "Workflow automation",
     create: "Map a repetitive task, build a shared dashboard, and automate the first handoff.",
     improve: "Connect the tools your team already uses and automate the steps that require copying data by hand.",
+  },
+  {
+    id: "brand", label: "Design a brand", service: "Visual identity",
+    create: "Define the audience and visual direction, then try a logo, colors and typography on a real product or screen.",
+    improve: "Review the existing identity, keep the details people recognize and update the elements that need a clearer system.",
   },
 ] as const;
 
@@ -62,7 +68,7 @@ export function BriefProvider({ children }: { children: ReactNode }) {
 }
 
 export function Planner() {
-  const { setPlan } = useBrief();
+  const { plan, setPlan } = useBrief();
   const dialog = useRef<HTMLDialogElement>(null);
   const [fromScratch, setFromScratch] = useState(true);
   const [choices, setChoices] = useState<Goal[]>(["leads"]);
@@ -79,18 +85,21 @@ export function Planner() {
 
   return (
     <>
-      <button type="button" className="inline-link" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
-        Help me plan my project <ArrowDownRightIcon size={18}/>
+      <button type="button" className={s.launch} aria-haspopup="dialog" onClick={() => {
+        dialog.current?.showModal();
+        dialog.current?.scrollTo(0, 0);
+      }}>
+        {plan ? "Edit my project plan" : "Help me plan my project"} <ArrowUpRightIcon size={18}/>
       </button>
-      <dialog className="dialog" aria-labelledby="planner-title" ref={dialog}>
-        <button aria-label="Close planner" type="button" className="close circle" onClick={() => dialog.current?.close()}><XIcon size={20}/></button>
-        <p className="eyebrow">Project planner</p>
-        <h2 className="section-title" id="planner-title">What’s your goal?</h2>
-        <div className="plan-grid grid md:grid-cols-2">
-          <div className="flex flex-col gap-9">
+      <dialog className={s.dialog} aria-labelledby="planner-title" ref={dialog}>
+        <button aria-label="Close planner" type="button" className={s.close} onClick={() => dialog.current?.close()}><XIcon size={20}/></button>
+        <p className={s.kicker}>Project planner</p>
+        <h2 className={s.question} id="planner-title">What’s your <em>goal?</em></h2>
+        <div className={s.planGrid}>
+          <div className="flex flex-col gap-6 md:gap-9">
             <fieldset>
               <legend>Where are you starting?</legend>
-              <div className="options">
+              <div className={s.options}>
                 {["From scratch", "I have a site or app"].map((text, index) =>
                   <button key={text} type="button" aria-pressed={fromScratch === (index === 0)}
                     onClick={() => setFromScratch(index === 0)}>{text}</button>)}
@@ -98,7 +107,7 @@ export function Planner() {
             </fieldset>
             <fieldset>
               <legend>Choose one or more goals</legend>
-              <div className="options">
+              <div className={s.options}>
                 {goals.map(({id, label}) =>
                   <button key={id} type="button" aria-pressed={choices.includes(id)} onClick={() => toggle(id)}>
                     {choices.includes(id) ? <CheckIcon weight="bold"/> : <PlusIcon/>} {label}
@@ -106,7 +115,7 @@ export function Planner() {
               </div>
             </fieldset>
           </div>
-          <div className="plan-result">
+          <div className={s.result}>
             <div aria-live="polite">
               <h3>Your suggested plan</h3>
               <p>{selected.length ? firstStep : "Choose a goal to get a recommendation."}</p>
@@ -117,7 +126,7 @@ export function Planner() {
                 </li>)}
               </ol>
             </div>
-            {selected.length > 0 && <a className="action primary" href="#contact" onClick={() => { setPlan(summary); dialog.current?.close(); }}>
+            {selected.length > 0 && <a className={s.primary} href="#project-brief" onClick={() => { setPlan(summary); dialog.current?.close(); }}>
               Use this plan <ArrowDownRightIcon size={19} weight="bold" />
             </a>}
           </div>

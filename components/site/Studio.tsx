@@ -17,16 +17,16 @@ export function Studio() {
       <div className="studio-image"><Image fill sizes="(max-width: 768px) 92vw, 45vw" src="/images/workbench.webp" alt="Studio artwork with a carbon motorcycle helmet beside a developer’s screen"/></div>
       <div>
         <p className="eyebrow">Behind the studio</p>
-        <h2 className="section-title" id="about-title">Foysal Islam<em>.</em></h2>
-        <p className="body-copy">I’m a web and mobile developer. When you bring a project to Foysal Studio, you work directly with me, from the first sketch to the day your customers start using it.</p>
-        <p className="body-copy">I also love motorcycles. That’s why I built the interactive bike at the top of this page. It’s a way to show what a browser can do when a flat product photo leaves a customer with questions.</p>
+        <h2 className="section-title" id="about-title">Foysal <em>Islam.</em></h2>
+        <p className="body-copy">I run Foysal Studio. I design the screens, write the code and connect the tools your business already uses. You work with me from our first conversation through launch.</p>
+        <p className="body-copy">I love motorcycles, so I built one you could take apart with a scroll. For a shop, the useful part of that same technology is letting a customer turn a product around and see what they’re buying.</p>
         <a className="inline-link" href={profile.github}>Find me on GitHub <ArrowUpRightIcon size={18}/></a>
       </div>
     </section>
     <section id="faq" className="wrap section split faq" aria-labelledby="faq-title">
       <div>
         <p className="eyebrow">FAQ</p>
-        <h2 className="section-title" id="faq-title">Before we<br/>start<em>.</em></h2>
+        <h2 className="section-title" id="faq-title">Before we<br/><em>start.</em></h2>
       </div>
       <div>
         {questions.map(([q,a])=>

@@ -1,5 +1,6 @@
 import * as T from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { nightSky, createReflection } from "./night";
+import { prepareScan } from "./scan";
 import { createMotorcycle } from "./motorcycle";
 
 // A moving wire surface. Stations run from the vanishing point to the camera.
@@ -40,7 +41,7 @@ function makeWave(side: number, time: T.IUniform, progress: T.IUniform) {
         float cell = fract(offset*5. + floor(route.z/4.)*.23);
         float pulse = pow(cell,18.);
         float edge = smoothstep(.0,.2,route.x)*(1.-smoothstep(.84,1.,route.x));
-        float intensity = (.085+.24*pulse+.12*pow(1.-route.y,6.))*(1.-route.y*.8);
+        float intensity = (.12+.37*pulse+.21*pow(1.-route.y,6.))*(1.-route.y*.8);
         intensity *= .55 + 2.7 * smoothstep(.03,.28,progress);
         gl_FragColor = vec4(mix(vec3(.04,.29,1.),vec3(.47,.88,1.),pulse),edge*intensity);
       }
@@ -121,7 +122,7 @@ function makeParticles(time: T.IUniform, progress: T.IUniform) {
         p.y += 1.18;
         p.z += head*(.056+2.55*burst*seed);
         float fade = smoothstep(.03,.42,d)*(1.-smoothstep(.84,1.,d));
-        tint = vec4(mod(i,31.)<1.?vec3(1.,.73,.28):vec3(.39,.7,1.),fade*(.3+burst*.57)*(.17+.83*head));
+        tint = vec4(mod(i,31.)<1.?vec3(.85,.93,1.):vec3(.39,.7,1.),fade*(.3+burst*.57)*(.17+.83*head));
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.);
       }
     `,
@@ -149,45 +150,49 @@ export function createRide(canvas: HTMLCanvasElement) {
   if (!context) return;
   const renderer = new T.WebGLRenderer({canvas, context, alpha:true, antialias:true});
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = .96;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(30, 1, .1, 60);
-  const studio = new RoomEnvironment();
-  const pmrem = new T.PMREMGenerator(renderer);
-  const room = pmrem.fromScene(studio,.03);
-  pmrem.dispose();
-  studio.dispose();
+  const room = nightSky(renderer);
   scene.environment = room.texture;
-  scene.environmentIntensity = .69;
+  scene.environmentIntensity = .72;
   function shine(hex:number, power:number, x:number, y:number, z:number) {
     const light = new T.DirectionalLight(hex,power);
     light.position.set(x,y,z);
     scene.add(light);
     return light;
   }
-  shine(0xadcfff, 3.5, -4, 3, 2);
-  shine(0x154dff, 9, 3, .4, -3);
-  shine(0x246cff, 3.2, -2, .12, 1);
-  const rim = shine(0x91e0ff, 5.6, -.7, 2, -3);
-  const bike = createMotorcycle();
+  shine(0xa3d5ff, 1.55, -4, 3, 2);
+  shine(0x448bff, 4.6, 3, .4, -3);
+  shine(0x4289f8, 1.1, -2, .12, 1);
+  const rim = shine(0x9cdeff, 7.6, -.7, 2, -3);
+  const bike = createMotorcycle(true);
+  const mirror = createReflection(bike);
+  const mirrorFront = mirror.getObjectByName("front-wheel")!, mirrorRear = mirror.getObjectByName("rear-wheel")!;
+  scene.add(mirror, new T.HemisphereLight(0xadcfff,0x23395e,.65));
   const front = bike.getObjectByName("front-wheel")!, rear = bike.getObjectByName("rear-wheel")!;
   bike.traverse(part => {
     if (!(part instanceof T.Mesh)) return;
     if (part.material.name === "paint") {
-      part.material.color.setHex(0x0a245a);
-      part.material.metalness = .84;
+      part.material.color.setHex(0x0a2443);
+      part.material.metalness = .79;
+      part.material.roughness = .215;
+      part.material.clearcoatRoughness = .115;
       part.material.clearcoat = 1;
     }
   });
+  const scan = prepareScan(bike);
   const texture = lightTexture();
+  const glow:T.Sprite[] = [];
   for (const side of [-1,1]) {
-    for (const [w,h,intensity] of [[1.05,.76,.74],[2.9,.055,.56]]) {
+    for (const [w,h,intensity] of [[1.14,.65,.95],[3.9,.064,.82]]) {
       const glint = new T.Sprite(new T.SpriteMaterial({
         map:texture, opacity:intensity, blending:T.AdditiveBlending, depthWrite:false, toneMapped:false,
       }));
-      glint.position.set(-1.61,1.49,.325*side);
+      glint.position.set(-1.635,1.501,.36*side);
       glint.scale.set(w,h,1);
       bike.add(glint);
+      glow.push(glint);
     }
   }
   const shadow = new T.Mesh(new T.PlaneGeometry(6.4,3.5), new T.ShaderMaterial({
@@ -219,25 +224,35 @@ export function createRide(canvas: HTMLCanvasElement) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.55, Math.sqrt(2_300_000 / (w*h))));
       renderer.setSize(w,h,false);
     }
-    const mobile = (w < 768 && !(h <= 575 && w/h >= 1.25)) || w/h < .91;
+    const mobile = (w < 768 && !(h <= 575 && w/h >= 1.25)) || w/h <= .91;
     const center = smooth(p,.025,.385);
-    const pass = smooth(p,.34,.685);
-    const advance = smooth(p,0,.5);
-    const distance = Math.max(7.78, (mobile ? 6.73 : 13.15)*h/w);
-    const goal = distance + (1-intro)*7 - (distance-5.3)*advance - 6.2*pass;
-    const x = (mobile ? .526 : .731) + center*(mobile ? -.026 : -.222) - .39*pass;
-    const y = (mobile ? .72 : .536) + center*(mobile ? -.21 : -.022) + .08*pass;
-    camera.position.set(0,1.48+.09*pointerY,8);
+    const pass = smooth(p,.422,.695);
+    const advance = smooth(p,0,.545);
+    const distance = Math.max(mobile ? 11.7 : 8.88, (mobile ? 7.14 : 14.4)*h/w);
+    const goal = distance + (1-intro)*7 - (distance-5.65)*advance - 6.2*pass;
+    const x = (mobile ? .51 : .722) + center*(mobile ? -.01 : -.222);
+    const y = (mobile ? .744 : .587) + center*(mobile ? -.244 : -.08) + .08*pass;
+    camera.position.set(0,1.24+.19*pointerY,8);
     camera.lookAt(0,.96,-.2);
     camera.setViewOffset(w,h,w*(.5-x),h*(.5-y),w,h);
-    const travel = 10 * intro + 17*p + 6 * pass + t*.48;
-    bike.visible = p < .645;
-    bike.position.set(-pass*1.32,0,8-goal);
-    bike.rotation.y = .78 + (1-intro)*.5 + center*.69 - pass*.57 + .064*pointerX;
-    bike.rotation.x = -.046 + center*.066 - pass*.16;
+    const travel = 10 * intro + 17*p + 6 * pass;
+    bike.visible = p < .60;
+    scan.update(p, renderer.getPixelRatio());
+    for (const light of glow) light.visible=p<.41;
+    shadow.visible=p<.372;
+    bike.position.set(-pass*.18,0,8-goal);
+    bike.rotation.y = .628 + (1-intro)*.86 + center*.86 - pass*.57 + .12*pointerX;
+    bike.rotation.x = -.026 + center*.046 - pass*.16;
     front.rotation.z = travel/.595;
     rear.rotation.z = travel/.645;
-    rim.position.x = -1+Math.sin(.56*t)*1.45;
+    mirror.visible=p<.37;
+    if (mirror.visible) {
+      mirror.position.copy(bike.position);
+      mirror.rotation.set(-bike.rotation.x,bike.rotation.y,0);
+      mirrorFront.rotation.copy(front.rotation);
+      mirrorRear.rotation.copy(rear.rotation);
+    }
+    rim.position.x = -.75+Math.sin(.56*t)*.52;
     time.value = t;
     progress.value = p;
     renderer.render(scene, camera);
@@ -250,6 +265,7 @@ export function createRide(canvas: HTMLCanvasElement) {
         if (part instanceof T.LineSegments || part instanceof T.Mesh) part.geometry.dispose();
         if (part instanceof T.LineSegments || part instanceof T.Mesh || part instanceof T.Sprite) part.material.dispose();
       });
+      scan.dispose();
       room.dispose();
       texture.dispose();
       renderer.dispose();
